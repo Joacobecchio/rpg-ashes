@@ -1,0 +1,30 @@
+[gd_scene format=3 uid="uid://vcamp001"]
+
+[ext_resource type="Script"      path="res://scenes/world/varek_camp/varek_camp.gd"              id="1_camp"]
+[ext_resource type="PackedScene" uid="uid://player001"  path="res://scenes/entities/player/player.tscn"          id="2_player"]
+[ext_resource type="PackedScene" uid="uid://hguard001"  path="res://scenes/entities/enemy/hollow_guard.tscn"     id="3_hguard"]
+[ext_resource type="PackedScene" uid="uid://varek001"   path="res://scenes/entities/npc/varek/varek.tscn"        id="4_varek"]
+[ext_resource type="PackedScene" uid="uid://hud001"     path="res://scenes/ui/hud/hud.tscn"                      id="5_hud"]
+
+[node name="VarekCamp" type="Node2D"]
+script = ExtResource("1_camp")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector2(430, 500)
+
+[node name="GuardL1" parent="." instance=ExtResource("3_hguard")]
+position = Vector2(372, 183)
+
+[node name="GuardL2" parent="." instance=ExtResource("3_hguard")]
+position = Vector2(372, 219)
+
+[node name="GuardR1" parent="." instance=ExtResource("3_hguard")]
+position = Vector2(488, 183)
+
+[node name="GuardR2" parent="." instance=ExtResource("3_hguard")]
+position = Vector2(488, 219)
+
+[node name="Varek" parent="." instance=ExtResource("4_varek")]
+position = Vector2(430, 195)
+
+[node name="HUD" parent="." instance=ExtResource("5_hud")]

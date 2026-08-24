@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://ngate001"]
+
+[ext_resource type="Script" path="res://scenes/world/valdrek/north_gate.gd" id="1_ngate"]
+
+[node name="NorthGate" type="Node2D"]
+script = ExtResource("1_ngate")

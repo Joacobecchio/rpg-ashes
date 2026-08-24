@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://varek001"]
+
+[ext_resource type="Script" path="res://scenes/entities/npc/varek/varek.gd" id="1_varek"]
+
+[sub_resource type="CapsuleShape2D" id="1_shape"]
+radius = 14.0
+height = 36.0
+
+[node name="Varek" type="CharacterBody2D"]
+script = ExtResource("1_varek")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("1_shape")

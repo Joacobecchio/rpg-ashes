@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://prison001"]
+
+[ext_resource type="PackedScene" uid="uid://player001" path="res://scenes/entities/player/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" uid="uid://hud001"    path="res://scenes/ui/hud/hud.tscn"            id="2_hud"]
+[ext_resource type="Script"      path="res://scenes/world/map_loader.gd"                              id="3_maploader"]
+
+[node name="OldPrison" type="Node2D"]
+
+[node name="MapLoader" type="Node2D" parent="."]
+script = ExtResource("3_maploader")
+tmj_path = "res://assets/data/maps/old_prison_demo.tmj"
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector2(250, 400)
+z_index = 1
+
+[node name="HUD" parent="." instance=ExtResource("2_hud")]
