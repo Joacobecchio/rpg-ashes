@@ -295,7 +295,7 @@ func _on_start() -> void:
 		"faction":    FACTIONS[faction_idx],
 		"gender":     GENDERS[gender_idx],
 	})
-	Transition.to_scene("res://scenes/world/valdrek/valdrek.tscn")
+	Transition.to_scene("res://scenes/world/world_3d/world_3d.tscn")
 
 # ── Helpers UI ────────────────────────────────────────────────────────────────
 

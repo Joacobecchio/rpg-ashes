@@ -16,6 +16,7 @@ func _fade_in() -> void:
 	tween.tween_property(_overlay, "color:a", 0.0, 0.45)
 
 func to_scene(path: String) -> void:
+	DialogueManager.force_close()
 	var tween := create_tween()
 	tween.tween_property(_overlay, "color:a", 1.0, 0.35)
 	tween.tween_callback(func(): get_tree().change_scene_to_file(path))

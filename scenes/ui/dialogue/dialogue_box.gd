@@ -7,6 +7,10 @@ var _name_label:   Label
 var _text_label:   Label
 var _choices_box:  HBoxContainer
 var _hint_label:   Label
+var _gold_row:     HBoxContainer
+var _gold_coin:    ColorRect
+var _gold_label:   Label
+var _coin_tween:   Tween
 
 var _steps:        Array    = []
 var _step_idx:     int      = 0
@@ -73,6 +77,22 @@ func _build_ui() -> void:
 	_choices_box.visible = false
 	vbox.add_child(_choices_box)
 
+	# Fila de monedas de oro (oculta por defecto)
+	_gold_row = HBoxContainer.new()
+	_gold_row.add_theme_constant_override("separation", 7)
+	_gold_row.visible = false
+	vbox.add_child(_gold_row)
+
+	_gold_coin          = ColorRect.new()
+	_gold_coin.size     = Vector2(14, 14)
+	_gold_coin.color    = Color(1.0, 0.80, 0.10)
+	_gold_row.add_child(_gold_coin)
+
+	_gold_label = Label.new()
+	_gold_label.add_theme_font_size_override("font_size", 14)
+	_gold_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.30))
+	_gold_row.add_child(_gold_label)
+
 	# Hint "F Continuar"
 	_hint_label = Label.new()
 	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -116,6 +136,32 @@ func _show_step(idx: int) -> void:
 	var has_choices: bool = step.has("choices") and (step["choices"] as Array).size() > 0
 	_choices_box.visible = false
 	_hint_label.visible  = not has_choices
+
+	# Moneda de oro
+	if step.has("gold"):
+		var es: bool = I18nManager.get_language() == "es"
+		var amount: int = int(step["gold"])
+		_gold_label.text = "%d %s" % [amount, "monedas de oro" if es else "gold coins"]
+		_gold_row.visible = true
+		_start_coin_spin()
+	else:
+		_gold_row.visible = false
+		_stop_coin_spin()
+
+func _start_coin_spin() -> void:
+	if _coin_tween:
+		_coin_tween.kill()
+	_gold_coin.scale = Vector2.ONE
+	_coin_tween = _gold_coin.create_tween().set_loops()
+	_coin_tween.tween_property(_gold_coin, "scale:x", 0.0, 0.22)
+	_coin_tween.tween_property(_gold_coin, "scale:x", 1.0, 0.22)
+
+func _stop_coin_spin() -> void:
+	if _coin_tween:
+		_coin_tween.kill()
+		_coin_tween = null
+	if _gold_coin:
+		_gold_coin.scale = Vector2.ONE
 
 func _process(delta: float) -> void:
 	if not visible or not _typing:
@@ -172,10 +218,9 @@ func _make_choice_btn(lbl_text: String, cb: Callable) -> Button:
 		for c in _choices_box.get_children():
 			c.queue_free()
 		_choices_box.visible = false
+		_finish()
 		if cb.is_valid():
 			cb.call()
-		else:
-			_finish()
 	)
 	return btn
 
@@ -196,7 +241,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		_step_idx += 1
 		_show_step(_step_idx)
 
+func force_close() -> void:
+	_typing = false
+	_stop_coin_spin()
+	_gold_row.visible    = false
+	_choices_box.visible = false
+	for c in _choices_box.get_children():
+		c.queue_free()
+	_steps.clear()
+	_done_cb = Callable()
+	hide()
+
 func _finish() -> void:
+	_stop_coin_spin()
+	_gold_row.visible = false
 	hide()
 	_steps.clear()
 	if _done_cb.is_valid():

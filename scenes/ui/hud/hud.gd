@@ -8,15 +8,31 @@ var mp_label: Label
 var name_label: Label
 var level_label: Label
 
+var _minimap: Control
+
 func _ready() -> void:
 	_build_ui()
 	call_deferred("_find_and_connect_player")
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_M and _minimap:
+			_minimap.visible = not _minimap.visible
 
 # ── Construcción del HUD ─────────────────────────────────────────────────────
 
 func _build_ui() -> void:
 	_build_stats_panel()
 	_build_xp_bar()
+	_build_minimap()
+
+func _build_minimap() -> void:
+	var script := load("res://scenes/ui/hud/minimap.gd") as Script
+	_minimap = Control.new()
+	_minimap.set_script(script)
+	_minimap.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_minimap.position = Vector2(-106, 16)  # 98px wide + 8px right margin
+	add_child(_minimap)
 
 func _build_stats_panel() -> void:
 	var panel := PanelContainer.new()

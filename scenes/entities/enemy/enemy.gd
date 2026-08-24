@@ -2,7 +2,7 @@ extends CharacterBody2D
 
 signal died(xp_reward: int)
 
-enum State { IDLE, PATROL, CHASE, ATTACK }
+enum State { IDLE, PATROL, CHASE, ATTACK, GUARD }
 
 const SPEED           := 80.0
 const DETECTION_RANGE := 200.0
@@ -30,10 +30,17 @@ func _ready() -> void:
 	patrol_timer  = randf_range(1.0, 3.0)
 	_build_visuals()
 
+func activate() -> void:
+	if state == State.GUARD:
+		state = State.CHASE
+
 func _physics_process(delta: float) -> void:
 	var player := _get_player()
 
 	match state:
+		State.GUARD:
+			velocity = Vector2.ZERO
+
 		State.IDLE:
 			velocity = Vector2.ZERO
 			patrol_timer -= delta

@@ -10,12 +10,17 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if not Input.is_action_just_pressed("ui_cancel"):
 		return
+	if not _is_gameplay():
+		return
 	if DialogueManager.is_active():
 		return
 	if InventorySystem.is_open:
 		InventorySystem.toggle_ui()
 		return
 	toggle()
+
+func _is_gameplay() -> bool:
+	return not get_tree().get_nodes_in_group("player").is_empty()
 
 func toggle() -> void:
 	if _ui == null:

@@ -8,6 +8,7 @@ enum GameState { MENU, PLAYING, PAUSED, CUTSCENE, LOADING }
 var current_state: GameState = GameState.MENU
 var player_data: Dictionary = {}
 var is_new_game: bool = true
+var save_applied: bool = false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS

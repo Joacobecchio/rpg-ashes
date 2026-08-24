@@ -136,10 +136,14 @@ func _add_btn(parent: Control, tex_path: String, callback: Callable, disabled: b
 	parent.add_child(btn)
 
 func _on_new_game() -> void:
+	DialogueManager.reset()
+	InventorySystem.reset()
 	SaveSystem.delete_save()
+	GameManager.save_applied = false
 	Transition.to_scene("res://scenes/ui/character_creation/character_creation.tscn")
 
 func _on_continue() -> void:
+	GameManager.save_applied = false
 	Transition.to_scene("res://scenes/world/valdrek/valdrek.tscn")
 
 func _on_settings() -> void:

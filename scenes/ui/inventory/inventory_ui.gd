@@ -4,7 +4,7 @@ const BG_COLOR     := Color(0.06, 0.04, 0.02, 0.96)
 const BORDER_COLOR := Color(0.55, 0.38, 0.08)
 const SLOT_EMPTY   := Color(0.10, 0.08, 0.05)
 const SLOT_FILLED  := Color(0.18, 0.14, 0.08)
-const SLOT_QUEST   := Color(0.18, 0.07, 0.04)
+const SLOT_QUEST   := Color(0.04, 0.14, 0.11)
 const SLOT_HOVER   := Color(0.28, 0.22, 0.10)
 const TEXT_COLOR   := Color(0.95, 0.88, 0.65)
 const DIM_COLOR    := Color(0.5,  0.45, 0.35)
@@ -153,10 +153,12 @@ func _refresh() -> void:
 		var bonus_lbl: Label      = s["bonus_lbl"]
 		if item_id == "":
 			name_lbl.text  = "—"
+			name_lbl.add_theme_color_override("font_color", TEXT_COLOR)
 			bonus_lbl.text = ""
 			bg.color       = SLOT_EMPTY
 		else:
 			name_lbl.text  = InventorySystem.item_name(item_id)
+			name_lbl.add_theme_color_override("font_color", InventorySystem.get_rarity_color(item_id))
 			bonus_lbl.text = _fmt_bonus(item_id)
 			bg.color       = SLOT_QUEST if InventorySystem.ITEMS[item_id].get("quest_item", false) else SLOT_FILLED
 
@@ -169,10 +171,12 @@ func _refresh() -> void:
 			var item_id: String     = InventorySystem.bag[i]
 			var item:    Dictionary = InventorySystem.ITEMS.get(item_id, {})
 			name_lbl.text = InventorySystem.item_name(item_id)
+			name_lbl.add_theme_color_override("font_color", InventorySystem.get_rarity_color(item_id))
 			type_lbl.text = _type_str(item.get("type", ""))
 			bg.color      = SLOT_QUEST if item.get("quest_item", false) else SLOT_FILLED
 		else:
 			name_lbl.text = ""
+			name_lbl.add_theme_color_override("font_color", TEXT_COLOR)
 			type_lbl.text = ""
 			bg.color      = SLOT_EMPTY
 
