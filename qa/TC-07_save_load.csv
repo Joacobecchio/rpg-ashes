@@ -1,0 +1,15 @@
+ID;Módulo;Nombre del Caso;Precondiciones;Pasos;Resultado Esperado;Resultado Actual;Estado;Severidad;Prioridad;Build;Fecha;Notas
+TC-S001;Save;Guardar genera archivo savegame.json;Jugador en escena.;Ejecutar SaveSystem.save() → revisar carpeta user://;Existe el archivo savegame.json en la carpeta de datos del juego;;SIN TESTEAR;Crítico;P1;;;
+TC-S002;Save;savegame.json contiene posición del jugador;Jugador en posición conocida (ej. x=200 y=350).;Guardar → abrir savegame.json → revisar sección "position";El JSON tiene "x" e "y" con las coordenadas correctas del jugador;;SIN TESTEAR;Crítico;P1;;;
+TC-S003;Save;savegame.json contiene nombre de la escena actual;Jugador en escena de Valdrek.;Guardar → revisar sección "scene" del JSON;El campo "scene" contiene el path correcto de la escena actual;;SIN TESTEAR;Alto;P1;;;
+TC-S004;Save;savegame.json contiene flags de DialogueManager;quest_state = 1. jeicok_talks = 3.;Guardar → revisar sección "flags" del JSON;Los flags actuales aparecen en el JSON con sus valores correctos;;SIN TESTEAR;Crítico;P1;;;
+TC-S005;Save;savegame.json contiene datos de inventario;Jugador con quince_armor en bag.;Guardar → revisar sección "inventory";El inventario guardado incluye todos los items actuales;;SIN TESTEAR;Crítico;P1;;;
+TC-S006;Load;Cargar partida restaura posición del jugador;Save file existente con posición guardada.;Cargar save → observar posición del jugador en escena;El jugador aparece en la posición guardada, no en la posición inicial;;SIN TESTEAR;Crítico;P1;;;
+TC-S007;Load;Cargar partida restaura flags de quest;Save con quest_state = 1 y otros flags.;Cargar save → verificar flags del DialogueManager;Todos los flags del save están cargados correctamente en DialogueManager;;SIN TESTEAR;Crítico;P1;;;
+TC-S008;Load;Cargar partida restaura inventario;Save con items específicos en bag.;Cargar save → verificar InventorySystem.bag;El bag contiene exactamente los items que estaban al guardar;;SIN TESTEAR;Crítico;P1;;;
+TC-S009;Load;has_save() retorna false sin archivo;Sin save file.;Llamar SaveSystem.has_save();Retorna false;;SIN TESTEAR;Alto;P1;;;
+TC-S010;Load;has_save() retorna true con archivo;Save file existente.;Llamar SaveSystem.has_save();Retorna true;;SIN TESTEAR;Alto;P1;;;
+TC-S011;Load;load_data() retorna {} sin archivo;Sin save file.;Llamar SaveSystem.load_data();Retorna un Dictionary vacío. No crashea.;;SIN TESTEAR;Alto;P1;;;
+TC-S012;Load;Quest continúa desde save — PATH A en progreso;Save con quest_state = 1 guardado.;Cargar save → ir a Jeicok;Jeicok muestra el diálogo de quest activa (no el de primer encuentro);;SIN TESTEAR;Crítico;P1;;;
+TC-S013;Load;Quest no reinicia después de cargar — PATH completado;Save con quest_state = 2. armor_blessed = true.;Cargar save → ir a Jeicok;Jeicok muestra diálogo post-quest. No vuelve a ofrecer bendición.;;SIN TESTEAR;Crítico;P1;;;
+TC-S014;Save;delete_save() elimina el archivo;Save file existente.;Llamar SaveSystem.delete_save() → verificar carpeta user://;El archivo savegame.json ya no existe;;SIN TESTEAR;Medio;P2;;;

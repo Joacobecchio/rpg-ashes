@@ -1,0 +1,17 @@
+ID;Módulo;Nombre del Caso;Precondiciones;Pasos;Resultado Esperado;Resultado Actual;Estado;Severidad;Prioridad;Build;Fecha;Notas
+TC-U001;Main Menu;Menú principal aparece al iniciar;—;Ejecutar el juego;La pantalla de menú principal aparece con opciones visibles;;SIN TESTEAR;Crítico;P1;;;
+TC-U002;Main Menu;Botón "Nueva Partida" inicia juego;Menú principal visible.;Hacer clic en Nueva Partida;El juego carga la escena de juego. El jugador aparece en el mapa.;;SIN TESTEAR;Crítico;P1;;;
+TC-U003;Main Menu;Botón "Continuar" aparece si hay save;save file existente.;Abrir el juego con save existente → ver menú;El botón "Continuar" está habilitado;;SIN TESTEAR;Alto;P1;;;
+TC-U004;Main Menu;Botón "Continuar" deshabilitado sin save;Sin save file.;Abrir el juego sin save → ver menú;El botón "Continuar" está deshabilitado o no aparece;;SIN TESTEAR;Medio;P2;;;
+TC-U005;Main Menu;Botón "Ajustes" abre settings;Menú visible.;Clic en Ajustes;Se abre la pantalla de settings;;SIN TESTEAR;Medio;P2;;;
+TC-U006;Character Creation;Pantalla de creación se muestra;—;Iniciar nueva partida (o navegar a character creation);La pantalla de creación de personaje aparece con opciones de raza/clase/facción;;SIN TESTEAR;Alto;P1;;;
+TC-U007;HUD;HUD visible durante gameplay;Jugador en escena de juego.;Observar la pantalla durante el gameplay;El HUD muestra HP del jugador y otros elementos esenciales;;SIN TESTEAR;Alto;P1;;;
+TC-U008;HUD;HP del jugador se actualiza en HUD;Jugador recibe daño.;Recibir daño de un enemigo → observar HUD;La barra/número de HP en el HUD se reduce en tiempo real;;SIN TESTEAR;Alto;P1;;;
+TC-U009;HUD;HUD se oculta durante diálogos;Diálogo activo.;Iniciar un diálogo con Jeicok → observar HUD;El HUD no interfiere visualmente con el diálogo;;SIN TESTEAR;Medio;P2;;;
+TC-U010;Pausa;Menú de pausa se abre con ESC;Juego corriendo. Sin diálogo activo.;Presionar ESC;El menú de pausa aparece. El juego se detiene.;;SIN TESTEAR;Alto;P1;;;
+TC-U011;Pausa;Juego se reanuda al cerrar pausa;Menú de pausa visible.;Cerrar pausa (ESC o botón Resume);El juego continúa desde donde estaba. El jugador puede moverse.;;SIN TESTEAR;Alto;P1;;;
+TC-U012;Pausa;ESC no abre pausa durante diálogo;Diálogo activo.;Presionar ESC;El menú de pausa NO se abre mientras hay un diálogo activo;;SIN TESTEAR;Alto;P1;;;
+TC-U013;Settings;Cambio de idioma ES → EN;Idioma actual: Español.;Abrir settings → cambiar idioma a English → confirmar;Los textos de la UI cambian a inglés. Los diálogos siguientes aparecen en inglés.;;SIN TESTEAR;Alto;P1;;;
+TC-U014;Settings;Cambio de idioma EN → ES;Idioma actual: Inglés.;Abrir settings → cambiar idioma a Español → confirmar;Los textos de la UI cambian a español. Los diálogos siguientes aparecen en español.;;SIN TESTEAR;Alto;P1;;;
+TC-U015;Inventory UI;UI de inventario se abre;Jugador con items en inventario.;Presionar tecla de inventario (verificar qué tecla);La pantalla de inventario aparece con los items del jugador;;SIN TESTEAR;Medio;P2;;Verificar qué input abre el inventario
+TC-U016;Intro;Intro/cutscene se reproduce;—;Iniciar el juego por primera vez;La pantalla de intro se muestra antes del menú principal;;SIN TESTEAR;Bajo;P3;;;

@@ -1,0 +1,16 @@
+ID;Módulo;Nombre del Caso;Precondiciones;Pasos;Resultado Esperado;Resultado Actual;Estado;Severidad;Prioridad;Build;Fecha;Notas
+TC-P001;Player - Movimiento;Movimiento WASD — arriba;Jugador en escena. Sin diálogo activo.;Presionar W;El jugador se mueve hacia arriba;;SIN TESTEAR;Crítico;P1;;;
+TC-P002;Player - Movimiento;Movimiento WASD — abajo;Sin diálogo activo.;Presionar S;El jugador se mueve hacia abajo;;SIN TESTEAR;Crítico;P1;;;
+TC-P003;Player - Movimiento;Movimiento WASD — izquierda;Sin diálogo activo.;Presionar A;El jugador se mueve hacia la izquierda;;SIN TESTEAR;Crítico;P1;;;
+TC-P004;Player - Movimiento;Movimiento WASD — derecha;Sin diálogo activo.;Presionar D;El jugador se mueve hacia la derecha;;SIN TESTEAR;Crítico;P1;;;
+TC-P005;Player - Movimiento;Jugador no se mueve durante diálogo;Diálogo activo.;Intentar mover el jugador con WASD;El jugador permanece inmóvil mientras hay un diálogo abierto;;SIN TESTEAR;Alto;P1;;;
+TC-P006;Player - Movimiento;Colisión con paredes/obstáculos;Jugador en escena con paredes.;Mover al jugador contra una pared;El jugador no atraviesa la pared;;SIN TESTEAR;Alto;P1;;;
+TC-P007;Player - Combate;Ataque básico;Jugador en escena.;Ejecutar acción de ataque (SPACE u otro);El jugador ejecuta animación/lógica de ataque;;SIN TESTEAR;Crítico;P1;;Verificar qué input es ataque
+TC-P008;Player - Combate;Ataque daña a enemigo en rango;Enemigo cerca del jugador.;Atacar en dirección de un enemigo;El enemigo recibe daño. Aparece número de daño.;;SIN TESTEAR;Crítico;P1;;;
+TC-P009;Player - Combate;Ataque no daña a NPCs aliados;Jeicok cerca. varek_deal_taken = false.;Intentar atacar a Jeicok;Jeicok no recibe daño;;SIN TESTEAR;Alto;P1;;;
+TC-P010;Player - Combate;Jugador recibe daño de enemigo;Enemigo en State.COMBAT.;Dejar que el enemigo ataque al jugador;El HP del jugador se reduce;;SIN TESTEAR;Crítico;P1;;;
+TC-P011;Player - Combate;HP del jugador no baja de 0;Jugador con HP = 1.;Recibir 100 daño;HP se clampea a 0. No llega a negativos.;;SIN TESTEAR;Alto;P1;;;
+TC-P012;Player - Stats;Ganar XP al matar enemigo;Jugador con cierta cantidad de XP.;Matar a Hollow Guard;El jugador recibe 30 XP (xp_reward del Hollow Guard);;SIN TESTEAR;Alto;P1;;;
+TC-P013;Player - Stats;Level up al acumular XP suficiente;XP cerca del umbral de level up.;Acumular el XP necesario para subir de nivel;El jugador sube de nivel. Stats se actualizan.;;SIN TESTEAR;Alto;P2;;Verificar si level-up está implementado
+TC-P014;Player - Stats;Stats del jugador son inicializados correctamente;Nueva partida.;Iniciar nueva partida → revisar stats del jugador;HP, ATK, DEF y otros stats tienen valores por defecto válidos;;SIN TESTEAR;Crítico;P1;;;
+TC-P015;Player - Stats;Equipar armadura aplica bonuses al jugador;quince_armor en bag.;Equipar quince_armor;Los bonuses de la armadura se aplican a las stats del jugador. HUD se actualiza.;;SIN TESTEAR;Alto;P1;;;

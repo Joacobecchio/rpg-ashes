@@ -1,0 +1,15 @@
+ID;Módulo;Nombre del Caso;Precondiciones;Pasos;Resultado Esperado;Resultado Actual;Estado;Severidad;Prioridad;Build;Fecha;Notas
+TC-D001;DialogueManager;Secuencia básica se muestra;Juego corriendo. Ningún diálogo activo.;Llamar DialogueManager.show_sequence([{speaker: X, text: Y}]) → observar pantalla;El diálogo aparece con speaker y texto correctos;;SIN TESTEAR;Crítico;P1;;;
+TC-D002;DialogueManager;Choices se renderizan;Ningún diálogo activo.;Llamar show_sequence con step que tiene "choices" → observar botones;Los botones de opciones aparecen con los labels correctos;;SIN TESTEAR;Crítico;P1;;;
+TC-D003;DialogueManager;Callback on_select se ejecuta;Diálogo con choices visible.;Hacer clic en una opción → observar comportamiento;El callback on_select de la opción elegida se ejecuta;;SIN TESTEAR;Crítico;P1;;;
+TC-D004;DialogueManager;dialogue_ended signal se emite;Diálogo activo corriendo.;Llegar al último step del diálogo → observar;La signal dialogue_ended se emite al cerrar el diálogo;;SIN TESTEAR;Alto;P1;;;
+TC-D005;DialogueManager;is_active() bloquea segundo diálogo;Diálogo activo.;Intentar llamar show_sequence() mientras hay uno activo;El segundo diálogo no se abre. is_active() retorna true;;SIN TESTEAR;Crítico;P1;;;
+TC-D006;DialogueManager;set_flag persiste el valor;Juego corriendo.;Llamar set_flag("clave", valor) → llamar get_flag("clave");get_flag retorna el mismo valor seteado;;SIN TESTEAR;Crítico;P1;;;
+TC-D007;DialogueManager;get_flag retorna null para clave inexistente;Juego corriendo.;Llamar get_flag("clave_que_no_existe");Retorna null (no crashea);;SIN TESTEAR;Alto;P1;;;
+TC-D008;DialogueManager;increment_flag suma 1;Flag inicializada en 0.;Llamar increment_flag("flag") tres veces → get_flag("flag");Retorna 3;;SIN TESTEAR;Medio;P2;;;
+TC-D009;Dialogue Box;Gold widget aparece con campo gold;Step con "gold": 500 en la secuencia.;Mostrar step con gold=500 → observar UI del diálogo;Aparece animación/widget de moneda girando con el monto;;SIN TESTEAR;Alto;P1;;;
+TC-D010;Dialogue Box;Gold widget NO aparece si no hay campo gold;Step sin campo "gold".;Mostrar step sin gold → observar UI;No aparece ningún widget de moneda;;SIN TESTEAR;Medio;P2;;;
+TC-D011;Dialogue Box;Speaker name se muestra correctamente;Diálogo activo con speaker definido.;Observar el nombre del speaker en el diálogo;El nombre coincide con el campo "speaker" del step;;SIN TESTEAR;Alto;P1;;;
+TC-D012;Dialogue Box;Diálogo se cierra al terminar secuencia;Secuencia de 1 step sin choices.;Esperar a que termine el step → observar;El dialogue box desaparece y el juego vuelve al estado normal;;SIN TESTEAR;Crítico;P1;;;
+TC-D013;Dialogue Box;Secuencia de múltiples steps avanza correctamente;Juego corriendo.;Mostrar secuencia de 3 steps → avanzar cada uno → observar orden;Los steps se muestran en orden y el diálogo termina al final del tercero;;SIN TESTEAR;Crítico;P1;;;
+TC-D014;DialogueManager;Flags se incluyen en save data;Flags seteadas en DialogueManager.;Llamar SaveSystem.save() → abrir archivo savegame.json → verificar sección "flags";El JSON contiene todas las flags actuales del DialogueManager;;SIN TESTEAR;Alto;P1;;;

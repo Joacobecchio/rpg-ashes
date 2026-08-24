@@ -1,0 +1,14 @@
+ID;Módulo;Nombre del Caso;Precondiciones;Pasos;Resultado Esperado;Resultado Actual;Estado;Severidad;Prioridad;Build;Fecha;Notas
+TC-I001;InventorySystem;add_item agrega al bag;Bag vacío.;Llamar InventorySystem.add_item("quince_armor") → revisar bag;El item "quince_armor" aparece en InventorySystem.bag;;SIN TESTEAR;Crítico;P1;;;
+TC-I002;InventorySystem;equip item aplica bonuses;Item en bag. Player en escena.;Llamar equip() con "quince_armor" → revisar player.stats;El item pasa a equipped y los bonuses del ítem se aplican a las stats;;SIN TESTEAR;Alto;P1;;;
+TC-I003;InventorySystem;unequip item remueve bonuses;Item equipado.;Desequipar item → revisar player.stats;El item vuelve al bag y los bonuses se restan de las stats;;SIN TESTEAR;Alto;P1;;;
+TC-I004;InventorySystem;Item quince_armor está definido;—;Verificar que "quince_armor" existe en el catálogo de ítems con stats válidos;El item tiene nombre, tipo "chest" y stats definidos;;SIN TESTEAR;Crítico;P1;;;
+TC-I005;InventorySystem;Item quince_armor_blessed está definido;—;Verificar catálogo para "quince_armor_blessed";El item existe con stats iguales o mejores que quince_armor;;SIN TESTEAR;Crítico;P1;;;
+TC-I006;InventorySystem;Item insignia_xv está definido;—;Verificar catálogo para "insignia_xv";El item existe y tiene descripción/stats definidos;;SIN TESTEAR;Alto;P1;;;
+TC-I007;InventorySystem;Item quince_armor_tainted está definido;—;Verificar catálogo para "quince_armor_tainted";El item existe con stats definidos (puede ser igual o peor que quince_armor);;SIN TESTEAR;Alto;P1;;;
+TC-I008;InventorySystem;inventory_changed signal actualiza UI;Inventory UI visible.;Llamar InventorySystem.add_item() → observar UI;La UI de inventario se actualiza automáticamente al recibir la signal;;SIN TESTEAR;Alto;P1;;;
+TC-I009;Inventory UI;Bag se muestra correctamente;Jugador con items en bag.;Abrir inventory UI → observar lista de items;Todos los items del bag aparecen listados correctamente;;SIN TESTEAR;Medio;P2;;;
+TC-I010;Inventory UI;Equipped se muestra correctamente;Jugador con item equipado.;Abrir inventory UI → revisar slot de equipamiento;El slot muestra el ítem equipado correctamente;;SIN TESTEAR;Medio;P2;;;
+TC-I011;InventorySystem;Bendición reemplaza armadura base;Jugador tiene quince_armor (bag o equipado).;Jeicok ejecuta bendición → observar inventario;quince_armor desaparece y aparece quince_armor_blessed + insignia_xv;;SIN TESTEAR;Crítico;P1;;;
+TC-I012;InventorySystem;Bendición no se ejecuta dos veces;armor_blessed = true.;Intentar trigger bendición nuevamente;La función _give_blessed_armor no ejecuta si armor_blessed = true;;SIN TESTEAR;Alto;P1;;;
+TC-I013;InventorySystem;Bag no excede capacidad;Bag lleno (si hay límite).;Intentar agregar item cuando bag está lleno;El sistema maneja el overflow correctamente (rechaza o notifica);;SIN TESTEAR;Medio;P2;;;

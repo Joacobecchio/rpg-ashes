@@ -4,3 +4,9 @@
 
 # Secrets
 .env
+
+# QA Notion sync — ID local de la base de datos (no va al repo)
+qa/.notion_db_id
+
+# Notion Hub — IDs de páginas creadas (no van al repo)
+.notion_pages.json

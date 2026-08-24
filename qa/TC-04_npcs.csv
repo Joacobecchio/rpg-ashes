@@ -1,0 +1,23 @@
+ID;Módulo;Nombre del Caso;Precondiciones;Pasos;Resultado Esperado;Resultado Actual;Estado;Severidad;Prioridad;Build;Fecha;Notas
+TC-N001;Jeicok;Jeicok aparece en Valdrek;Escena de Valdrek cargada.;Observar el mapa de Valdrek;Jeicok aparece como NPC visible con label "JEICOK" en la posición inicial;;SIN TESTEAR;Crítico;P1;;;
+TC-N002;Jeicok;Jeicok deambula entre waypoints;Jugador no está cerca de Jeicok.;Observar el movimiento de Jeicok durante 20+ segundos;Jeicok se mueve entre los waypoints, espera entre 2.5 y 5 segundos en cada uno;;SIN TESTEAR;Medio;P2;;;
+TC-N003;Jeicok;Jeicok se detiene cuando jugador está cerca;Jugador en rango de interacción.;Acercarse a Jeicok;Jeicok deja de moverse. Aparece prompt de interacción [F].;;SIN TESTEAR;Alto;P1;;;
+TC-N004;Jeicok;Prompt de interacción aparece y desaparece;Jugador en rango.;Acercarse → alejarse → acercarse de nuevo;El prompt [F] aparece cuando el jugador está en rango y desaparece al alejarse;;SIN TESTEAR;Alto;P1;;;
+TC-N005;Jeicok;jeicok_talks se incrementa en cada interacción;jeicok_talks = N.;Interactuar con Jeicok y completar diálogo;jeicok_talks = N+1 después de cerrar el diálogo;;SIN TESTEAR;Alto;P1;;;
+TC-N006;Jeicok;Jeicok entra en grupo enemy con varek_deal_taken;varek_deal_taken = false.;Setear varek_deal_taken = true → observar Jeicok;Jeicok es añadido al grupo "enemy" y puede recibir daño del jugador;;SIN TESTEAR;Crítico;P1;;;
+TC-N007;Jeicok;Jeicok no entra en enemy sin varek_deal_taken;varek_deal_taken = false.;Intentar atacar a Jeicok;Jeicok no recibe daño (no está en grupo enemy);;SIN TESTEAR;Alto;P1;;;
+TC-N008;Jeicok;take_damage reduce HP correctamente;Jeicok en grupo enemy.;Atacar a Jeicok N veces;El HP de Jeicok se reduce. Al llegar a 0 dispara _on_betrayal_death.;;SIN TESTEAR;Crítico;P1;;;
+TC-N009;Varek;Varek aparece en campamento norte;Escena varek_camp cargada.;Observar el campamento norte;Varek aparece con label "VAREK" y prompt de interacción cuando el jugador se acerca;;SIN TESTEAR;Crítico;P1;;;
+TC-N010;Varek;Varek — state NPC → PASSIVE al aceptar trato;varek_deal_taken = false. quest_state = 1.;Aceptar oferta de Varek → observar comportamiento;Varek entra en State.PASSIVE. No se mueve. Prompt desaparece hasta que jeicok_dead = true.;;SIN TESTEAR;Crítico;P1;;;
+TC-N011;Varek;Varek — state NPC → COMBAT al rechazar;State.NPC.;Rechazar oferta de Varek;Varek entra en State.COMBAT. HP bar visible. Persigue y ataca al jugador.;;SIN TESTEAR;Crítico;P1;;;
+TC-N012;Varek;Varek — state PASSIVE → COMBAT al recibir daño;State.PASSIVE.;Atacar a Varek mientras está PASSIVE;Varek entra en State.COMBAT. HP bar visible.;;SIN TESTEAR;Alto;P1;;Para PATH E pre-combate
+TC-N013;Varek;Varek — HP bar visible en combate;State.COMBAT.;Observar Varek durante combate;La barra de HP aparece y se actualiza con cada hit;;SIN TESTEAR;Alto;P1;;;
+TC-N014;Varek;Varek — state DEAD al morir;State.COMBAT. hp = 1.;Reducir HP de Varek a 0;Varek muere: muestra diálogo de muerte → fade out → desaparece de la escena;;SIN TESTEAR;Crítico;P1;;;
+TC-N015;Varek;Varek — XP otorgado al morir;Jugador con cierta cantidad de XP.;Matar a Varek;El jugador gana xp_reward (100 XP) al morir Varek;;SIN TESTEAR;Medio;P2;;;
+TC-N016;Varek;Varek — interacción reward con jeicok_dead;State.PASSIVE. jeicok_dead = true. varek_alliance = false.;Acercarse a Varek → interactuar;Aparece prompt → al presionar [F] abre diálogo de reward con 4 opciones;;SIN TESTEAR;Crítico;P1;;;
+TC-N017;Varek;Varek — interacción PATH E con varek_alliance;State.PASSIVE. jeicok_dead = true. varek_alliance = true.;Acercarse a Varek → interactuar;Abre diálogo PATH E pre-combate (no el reward);;SIN TESTEAR;Crítico;P1;;;
+TC-N018;Varek;Varek — flash hit al recibir daño;State.COMBAT.;Atacar a Varek;El sprite de Varek flashea en blanco brevemente;;SIN TESTEAR;Bajo;P3;;;
+TC-N019;Varek;Varek — damage numbers aparecen;State.COMBAT.;Atacar a Varek;Aparece número de daño flotando sobre Varek;;SIN TESTEAR;Medio;P2;;;
+TC-N020;Hollow Guard;Hollow Guard aparece en zona de Varek;Zona norte cargada. quest_state cualquiera.;Observar la zona del campamento de Varek;Uno o más Hollow Guards aparecen como enemigos;;SIN TESTEAR;Alto;P1;;;
+TC-N021;Hollow Guard;Hollow Guard entra en combate con jugador;Hollow Guard visible.;Acercarse a un Hollow Guard;El Hollow Guard persigue y ataca al jugador;;SIN TESTEAR;Alto;P1;;;
+TC-N022;Hollow Guard;Hollow Guard muere correctamente;Hollow Guard en combate.;Reducir HP a 0;El Hollow Guard muere. No otorga drop (try_drop vacío). XP al jugador.;;SIN TESTEAR;Alto;P1;;;

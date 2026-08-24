@@ -1,0 +1,14 @@
+ID;Módulo;Nombre del Caso;Precondiciones;Pasos;Resultado Esperado;Resultado Actual;Estado;Severidad;Prioridad;Build;Fecha;Notas
+TC-L001;i18n;Idioma por defecto al iniciar;—;Iniciar el juego por primera vez;El idioma por defecto es Español;;SIN TESTEAR;Alto;P1;;Verificar cuál es el idioma por defecto configurado
+TC-L002;i18n;Cambio a inglés — UI se actualiza;Idioma: Español.;Cambiar idioma a Inglés en settings;Todos los textos de UI (menús, HUD, botones) cambian a inglés;;SIN TESTEAR;Alto;P1;;;
+TC-L003;i18n;Cambio a español — UI se actualiza;Idioma: Inglés.;Cambiar idioma a Español en settings;Todos los textos de UI cambian a español;;SIN TESTEAR;Alto;P1;;;
+TC-L004;i18n;Diálogos de Jeicok en español;Idioma: Español.;Interactuar con Jeicok;Los diálogos de Jeicok aparecen en español neutro oscuro. Sin voseo (no "tenés", "viniste").;;SIN TESTEAR;Crítico;P1;;Verificar tono neutro — ni rioplatense ni España
+TC-L005;i18n;Diálogos de Jeicok en inglés;Idioma: Inglés.;Interactuar con Jeicok;Los diálogos de Jeicok aparecen en inglés;;SIN TESTEAR;Crítico;P1;;;
+TC-L006;i18n;Diálogos de Varek en español;Idioma: Español.;Interactuar con Varek;Los diálogos de Varek aparecen en español;;SIN TESTEAR;Crítico;P1;;;
+TC-L007;i18n;Diálogos de Varek en inglés;Idioma: Inglés.;Interactuar con Varek;Los diálogos de Varek aparecen en inglés;;SIN TESTEAR;Crítico;P1;;;
+TC-L008;i18n;Choices de diálogo en español;Idioma: Español.;Abrir diálogo con choices → observar botones;Los labels de las opciones están en español;;SIN TESTEAR;Alto;P1;;;
+TC-L009;i18n;Choices de diálogo en inglés;Idioma: Inglés.;Abrir diálogo con choices → observar botones;Los labels de las opciones están en inglés;;SIN TESTEAR;Alto;P1;;;
+TC-L010;i18n;Cambio de idioma no afecta flags activos;quest_state = 1. Idioma Español.;Cambiar a inglés → verificar flags;Los flags no se resetean al cambiar de idioma;;SIN TESTEAR;Crítico;P1;;;
+TC-L011;i18n;Tono narrativo español — verificación manual;Idioma: Español. Diálogos de Jeicok visibles.;Leer diálogos completos de Jeicok en todos los paths;Tono oscuro y épico. Sin regionalismos. Sin "vosotros". Sin "tenés/venís". Frases cortas y de peso.;;SIN TESTEAR;Alto;P1;;Test manual de calidad narrativa
+TC-L012;i18n;Frase signature Jeicok visible en PATH A;PATH A completado. Idioma: Español.;Completar PATH A → leer bendición;Jeicok dice exactamente: "Las casas no sobreviven por sus muros. Sobreviven por la gente que decide cargar con ellas.";;SIN TESTEAR;Alto;P1;;;
+TC-L013;i18n;Frase signature Varek PATH B visible;PATH B reward completado con opción "No pareces feliz".;Elegir opción → leer respuesta;Varek dice exactamente: "Porque algunas victorias llegan demasiado tarde.";;SIN TESTEAR;Alto;P1;;;
