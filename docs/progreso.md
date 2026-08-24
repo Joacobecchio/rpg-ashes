@@ -13,7 +13,9 @@ documentación para retomar el trabajo con proceso.
 
 **Estado del repo al reactivar:**
 - Último commit: `cd78c3c` — 2026-05-25.
-- ~58 archivos sin trackear, ~3.700 líneas sin commitear. Sin respaldo en git.
+- ~58 archivos sin trackear y ~3.700 líneas sin commitear → **respaldados** en la rama
+  `wip/respaldo-2026-06`, en 5 commits temáticos (assets, prototipo 3D, contenido 2D,
+  sistemas core, QA/tooling/docs). Falta push al remoto.
 - Pivote 2D → 3D a medio hacer: conviven `player.gd`/`player_3d.gd`,
   `enemy.gd`/`enemy_3d.gd`, mapas 2D y `scenes/world/world_3d/`. Decisión abierta.
 - Quest "Las Cenizas que Quedan" completa, 7 caminos (A–F2).
@@ -21,4 +23,6 @@ documentación para retomar el trabajo con proceso.
 - 168 casos de QA en `qa/`.
 
 **Decisiones:** ninguna todavía.
-**Siguiente:** decidir 2D vs 3D y asegurar el trabajo sin commitear.
+**Siguiente:** push de `wip/respaldo-2026-06` al remoto, y decidir 2D vs 3D.
+**Deuda nueva detectada:** el repo pesa ~207 MB en `.git` por assets binarios sin
+git-lfs. Evaluar migración a LFS antes de que el historial crezca más.
