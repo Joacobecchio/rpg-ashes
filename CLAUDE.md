@@ -200,11 +200,11 @@ Si se pide código para algo en la lista sin spec previa:
 | TC-03_quest_cenizas.csv | Quest completa — todos los paths | 77 |
 | TC-04_npcs.csv | Jeicok, Varek, Hollow Guards | 22 |
 | TC-05_player.csv | Movimiento, combate, stats | 16 |
-| TC-06_ui.csv | HUD, menús, pausa, char creation | 22 |
+| TC-06_ui.csv | HUD, menús, pausa, char creation | 30 |
 | TC-07_save_load.csv | SaveSystem — guardar/cargar | 17 |
 | TC-08_i18n.csv | Cambio de idioma, tono narrativo | 13 |
 
-**Total:** 194 casos. (168 sincronizados a Notion; los 26 nuevos de 2026-08-24 aún no.)
+**Total:** 202 casos. (168 sincronizados a Notion; los 34 nuevos de 2026-08-24 aún no.)
 
 **Convención de IDs:**
 `TC-D` (Diálogo) | `TC-I` (Inventario) | `TC-Q` (Quest) | `TC-N` (NPCs) | `TC-P` (Player) | `TC-U` (UI) | `TC-S` (Save) | `TC-L` (i18n)
