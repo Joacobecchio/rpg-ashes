@@ -1,6 +1,0 @@
-[gd_scene format=3 uid="uid://charviewer001"]
-
-[ext_resource type="Script" path="res://scenes/character_viewer/character_viewer.gd" id="1_script"]
-
-[node name="CharacterViewer" type="Node3D"]
-script = ExtResource("1_script")
