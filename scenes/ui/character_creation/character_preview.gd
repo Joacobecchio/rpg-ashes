@@ -58,17 +58,12 @@ func _build() -> void:
 	_shadow = _make_radial(SHADOW_COLOR, SHADOW_CORE)
 	add_child(_shadow)
 
-	# El orden de z lo decide CharacterAppearance.HEAD_BEHIND_BODY: el primero que
-	# se agrega queda debajo. Hoy la cabeza va por delante para tapar el socket de
-	# cuello pintado en el cuerpo — el porqué está documentado en esa constante.
-	_head = _make_layer()
+	# El orden entre cabeza y cuerpo NO es fijo: depende del ángulo, y lo decide
+	# CharacterAppearance.head_behind(). Se reordena en cada show_figure().
 	_body = _make_layer()
-	if Appearance.HEAD_BEHIND_BODY:
-		add_child(_head)
-		add_child(_body)
-	else:
-		add_child(_body)
-		add_child(_head)
+	_head = _make_layer()
+	add_child(_body)
+	add_child(_head)
 
 	_placeholder = Panel.new()
 	_placeholder.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -134,12 +129,21 @@ func show_figure(race: String, gender: String, head: String, angle: String, miss
 
 	_place(_body, figure["body_tex"], figure["body_rect"], origin, scale_f)
 	_place(_head, figure["head_tex"], figure["head_rect"], origin, scale_f)
+	_apply_head_order(angle)
 
 	_glow.size     = GLOW_SIZE
 	_glow.position = Vector2(center_x, feet_y - FIGURE_HEIGHT * GLOW_Y_RATIO) - GLOW_SIZE * 0.5
 
 	_shadow.size     = SHADOW_SIZE
 	_shadow.position = Vector2(center_x, feet_y - SHADOW_Y_LIFT) - SHADOW_SIZE * 0.5
+
+# El último hijo se dibuja arriba: de espalda la cabeza va debajo del cuerpo,
+# en el resto de los ángulos va encima.
+func _apply_head_order(angle: String) -> void:
+	if Appearance.head_behind(angle):
+		move_child(_head, _body.get_index())
+	else:
+		move_child(_head, _body.get_index() + 1)
 
 func _place(layer: TextureRect, tex: Texture2D, rect: Rect2, origin: Vector2, scale_f: float) -> void:
 	layer.texture = tex

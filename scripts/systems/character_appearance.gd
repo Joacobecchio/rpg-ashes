@@ -32,20 +32,29 @@ const MODE_BASE:      int = 1
 # Variante de cabeza implícita del set MODE_BASE (la figura ya la trae dibujada).
 const HEAD_BASE: String = "base"
 
-# La cabeza se dibuja POR DELANTE del cuerpo.
+# El z-order de la cabeza depende del ÁNGULO. No hay una respuesta única:
 #
-# Los cuerpos traen un socket de cuello pintado —un hueco oscuro en lo alto del
-# torso— que la cabeza tiene que TAPAR. Dibujándola por detrás, ese hueco queda
-# encima y se ve una banda negra entre la mandíbula y los hombros: la cabeza
-# parece flotar. Por delante, el cuello de la cabeza llena el socket y el
-# empalme se lee continuo.
+#   front y perfiles → cabeza POR DELANTE. Los cuerpos traen un socket de cuello
+#     pintado (un hueco oscuro en lo alto del torso) que hay que TAPAR. Por
+#     detrás, ese hueco queda encima y se ve una banda negra entre la mandíbula y
+#     los hombros: la cabeza parece flotar. Por delante, el cuello de la cabeza
+#     llena el socket y el empalme se lee continuo.
+#     Costo: el PNG de cabeza trae resto de recorte (halo claro) en su borde
+#     inferior. Se compensa hundiendo la cabeza ~0.030 del alto del cuerpo de más
+#     — ya incluido en PLACE_CHIN_Y — para que ese borde caiga bajo los hombros.
 #
-# El costo: los PNG de cabeza traen resto de recorte (halo claro) en su borde
-# inferior, que por delante queda a la vista. Se compensa hundiendo la cabeza
-# ~0.030 del alto del cuerpo más de lo que haría falta geométricamente, para que
-# ese borde caiga por debajo de la línea de hombros. Los valores de PLACE_CHIN_Y
-# ya incluyen esa compensación.
-const HEAD_BEHIND_BODY: bool = false
+#   back → cabeza POR DETRÁS. De espalda no hay socket que tapar, y el borde
+#     inferior del PNG de cabeza queda expuesto como un rectángulo gris de bordes
+#     rectos sobre la nuca: no hay mandíbula ni sombra que lo disimule, y hundirlo
+#     no ayuda porque el gris viaja con la cabeza. Por detrás, la nuca del cuerpo
+#     lo esconde.
+#
+# Verificado componiendo los sprites fuera del motor y mirando el empalme
+# ampliado 3x, en los 4 ángulos por los 2 géneros de human.
+const HEAD_BEHIND_ANGLES: Array[String] = ["back"]
+
+static func head_behind(angle: String) -> bool:
+	return angle in HEAD_BEHIND_ANGLES
 
 # ── Sets disponibles ──────────────────────────────────────────────────────────
 # Clave "<raza>_<genero>". Lo que no está acá, no tiene arte.
