@@ -1,47 +1,32 @@
 ---
 id: LOA-003
 titulo: Muerte del jugador y respawn
-estado: backlog
+estado: listo
 prioridad: P1
-estimacion: M
+estimacion: S
 area: gameplay
 depende_de: [LOA-002]
 ---
 
-## ⚠️ PENDIENTE DE DEFINICIÓN
+## Decisión de diseño — ver ADR-004
 
-Hoy morir borra la partida guardada y expulsa al jugador al menú principal
-(`player.gd:131-133`, ver "Estado actual"). Para una demo narrativa de 20-30 minutos
-centrada en una quest de decisiones morales, eso significa que un jugador que muere una
-vez pierde todo el progreso de la sesión y tiene que rehacer diálogos y decisiones desde
-cero. No hay forma de saber leyendo el repo si eso es la intención (permadeath como
-elección de diseño) o simplemente el estado más simple posible de implementar mientras
-no había nada más urgente.
+[ADR-004](../decisiones/ADR-004-muerte-sin-castigo.md) responde las cuatro preguntas
+que tenía abiertas este ticket:
 
-Esto no lo puede decidir el analista ni el dev por su cuenta — es una decisión de
-⚙️ SYSTEMS (y probablemente 📖 NARRATIVE, porque afecta si el jugador puede "perder" una
-decisión de la quest a mitad de camino). Preguntas concretas que hay que responder antes
-de poder pasar este ticket a `listo`:
+1. **¿Dónde reaparece el jugador?** En el punto de entrada de la escena activa — la
+   posición que tiene el nodo `Player` al cargar esa `.tscn` (`Vector2(512, 512)` en
+   Valdrek, `Vector2(430, 500)` en Varek Camp, sujeto a que LOA-001 recalibre el spawn
+   de Valdrek). No hay cambio de escena al morir.
+2. **¿Se conserva el HP?** No: vuelve a `stats.max_hp` completo. No hay ningún castigo
+   (ni oro, ni XP): la muerte es una interrupción, no una penalidad.
+3. **¿Se borra el save?** No. `SaveSystem.delete_save()` deja de llamarse desde
+   `_on_death()`.
+4. **¿Puede morir durante un diálogo?** ADR-004 no lo aborda directamente porque hoy no
+   es un escenario verificado en juego (Jeicok está en Valdrek, sin enemigos; el único
+   combate real está en `varek_camp.tscn`). Queda documentado como riesgo abierto, no
+   como bloqueo — ver "Riesgos".
 
-1. **¿Dónde reaparece el jugador al morir?** Opciones evidentes con lo que ya existe en
-   el repo: en el spawn de la escena actual (`Vector2(512, 512)` en Valdrek,
-   `Vector2(430, 500)` en Varek Camp), en el último punto de guardado
-   (`SaveSystem.load_data()`), o en un punto de reaparición explícito por zona que no
-   existe todavía.
-2. **¿Se conserva el HP al reaparecer, o vuelve a full?** ¿Hay algún castigo (perder
-   parte del oro/XP) o es solo una interrupción sin penalidad, acorde a "decente, no
-   profundo"?
-3. **¿Se sigue borrando el save al morir, o se conserva?** Borrar el save en cada muerte
-   es agresivo para una demo de 20-30 minutos con combate "decente, no profundo" — un
-   jugador que pierde por descuido contra un `HollowGuard` pierde la partida entera, no
-   solo el combate.
-4. **¿Puede el jugador morir durante un diálogo o una cinemática de la quest, o el
-   combate está acotado a zonas específicas (ej. solo Varek Camp)?** Afecta si hace
-   falta lógica para no interrumpir el diálogo de Jeicok/Varek con una muerte a mitad de
-   frase.
-
-Este ticket queda en `backlog` con las preguntas de arriba como bloqueo. No se proponen
-respuestas porque son decisiones de diseño, no hallazgos de código.
+**Ticket desbloqueado. Pasa a `listo`.**
 
 ## Contexto
 
@@ -102,49 +87,89 @@ vidas, muertes o puntos de reaparición — solo `current_state`, `player_data`,
 ## Alcance
 
 ### Entra
-_(a definir una vez cerradas las preguntas de diseño de arriba — no se puede fijar
-alcance ni criterios de aceptación sin esa decisión)._
+- `_on_death()` (`player.gd:131-133`) deja de llamar a `SaveSystem.delete_save()` y a
+  `Transition.to_scene("res://scenes/ui/main_menu/main_menu.tscn")`.
+- Al morir, `stats.hp` se restaura a `stats.max_hp` y se emite `health_changed` para que
+  el HUD refleje el HP completo.
+- Al morir, `global_position` del jugador vuelve a la posición de entrada de la escena
+  activa — la que tenía el nodo `Player` al cargar esa `.tscn`, capturada en tiempo de
+  `_ready()` (antes de que el jugador se mueva).
+- Se agrega un feedback visual breve en el instante de la muerte (ej. un fade a
+  negro/rojo corto, sin cambio de escena) para que el respawn no se sienta como un
+  teletransporte inexplicable — implementación libre, no se prescribe el mecanismo.
+- Verificar en juego que, tras morir y reaparecer, el inventario y los flags de
+  `DialogueManager` (progreso de la quest) quedan exactamente como estaban antes de
+  morir.
 
 ### No entra
 - Feedback de golpe, knockback, hitstop en combate normal — LOA-002.
-- Cualquier sistema de "vidas" o penalidad económica que no exista hoy en `StatsSystem`
-  (ej. perder oro) — sería una mecánica nueva de balance y requiere spec de ⚙️ SYSTEMS
-  igual que el punto de reaparición.
+- Cualquier sistema de "vidas" o penalidad económica (perder oro, XP, ítems) — ADR-004
+  descarta explícitamente el castigo; agregarlo sería revertir la decisión.
+- Autosave o puntos de guardado explícitos por zona — ADR-004 descarta esa opción para
+  M1 (opción 2, "fuera de M1").
+- Evitar que un enemigo golpee al jugador mientras hay un diálogo de quest activo — hoy
+  no es un escenario verificado (ver "Riesgos"); no se agrega lógica nueva de bloqueo de
+  combate durante diálogo en este ticket.
 - Muerte de NPCs o enemigos — ya está cubierta en `enemy.gd:_on_death()` y no cambia.
 - Pantallas de cierre de quest por camino completado — bloque B3 de M1, ticket aparte.
+- Cambios a `map_loader.gd` o a los límites de cámara — no aplica: el jugador no cambia
+  de escena al morir.
 
 ## Criterios de aceptación
 
-_(pendientes — se redactan cuando SYSTEMS/NARRATIVE resuelvan dónde reaparece el
-jugador, si se conserva el HP y el save, y si la muerte puede interrumpir un diálogo de
-quest)._
+- [ ] Al llegar `stats.hp` a 0, el jugador **no** es transicionado a
+      `main_menu.tscn`; permanece en la escena activa.
+- [ ] Tras morir, `stats.hp` es igual a `stats.max_hp` y el HUD de vida muestra la barra
+      completa.
+- [ ] Tras morir, `global_position` del jugador vuelve a la posición de entrada de la
+      escena (ej. `Vector2(430, 500)` en `varek_camp.tscn`), no a donde estaba parado al
+      morir.
+- [ ] `SaveSystem.delete_save()` ya no se invoca desde `_on_death()`: si había una
+      partida guardada antes de morir, `user://savegame.json` sigue existiendo después.
+- [ ] Los flags de `DialogueManager` (ej. `jeicok_quest_state`) tienen el mismo valor
+      antes y después de morir.
+- [ ] El inventario (`InventorySystem`) tiene el mismo contenido antes y después de
+      morir.
+- [ ] En el instante de la muerte hay una señal visual perceptible (ej. fade) antes de
+      que el jugador recupere el control en el punto de spawn — no es instantáneo.
+- [ ] Morir no genera ningún error ni warning nuevo en la consola de Godot.
 
 ## Archivos probablemente afectados
 
-- `scenes/entities/player/player.gd` — `_on_death()` (línea 131) es el punto de entrada
-  del cambio, independientemente de qué se decida.
-- `scripts/autoloads/save_system.gd` — si se decide no borrar el save al morir, cambia
-  el comportamiento de `delete_save()` en este flujo (sin tocar el resto de sus usos).
-- `scripts/autoloads/game_manager.gd` — candidato para guardar un punto de reaparición
-  si la decisión es "último checkpoint" en vez de "spawn de la escena actual".
-- `scripts/autoloads/transition.gd` — si se decide que la muerte necesita un fade o
-  mensaje distinto al de una transición de zona normal.
+- `scenes/entities/player/player.gd` — `_on_death()` (línea 131): quitar las dos líneas
+  actuales, agregar reset de HP, reposicionamiento y disparo del feedback visual.
+  Probablemente necesite guardar la posición de entrada de la escena (ej. en una
+  variable nueva capturada en `_ready()`).
+- `scripts/autoloads/save_system.gd` — sin cambios de comportamiento esperados;
+  `delete_save()` sigue existiendo para otros usos, solo deja de invocarse en este flujo.
+- `scripts/autoloads/transition.gd` — candidato si se decide reutilizar el `ColorRect`
+  de fade existente para el feedback de muerte; no es obligatorio (puede resolverse
+  localmente en `player.gd`).
 
 ## Riesgos
 
-- Si se decide conservar el save al morir, hay que revisar el bug ya detectado en
-  LOA-001 (reseteo de stats al cambiar de escena vía `GameManager.save_applied`) porque
-  un respawn que cambia de escena (ej. de Varek Camp de vuelta a Valdrek) puede pisar el
-  HP recién restaurado con los valores por defecto de `StatsSystem.create_character()`
-  en `player.gd:20-28`, exactamente igual que en una transición de zona normal.
-- `SaveSystem` devuelve floats donde guardó ints en el round-trip por JSON (deuda ya
-  detectada) — si el respawn depende de releer `stats.hp`/`stats.max_hp` desde el save,
-  hay que verificar que no se rompe ninguna comparación por tipo.
-- Morir en medio de una conversación de Jeicok o Varek (si el combate no está acotado a
-  zonas sin diálogo activo) puede dejar `DialogueManager` en un estado inconsistente —
-  a evaluar una vez que se sepa si la muerte puede ocurrir durante diálogo.
+- **Enemigos no chequean diálogo activo.** `enemy.gd:_physics_process()` no verifica
+  `DialogueManager.is_active()` antes de atacar (a diferencia de `player.gd`, que sí lo
+  hace para bloquear input). En teoría, un `HollowGuard` en `varek_camp.tscn` podría
+  golpear y matar al jugador mientras hay un diálogo de Varek activo, dejando
+  `DialogueManager` en un estado que este ticket no contempla. No se corrige acá porque
+  ADR-004 no lo señala como requisito; documentar si aparece en QA.
+- **Bug de reseteo de stats al cambiar de escena** (detectado en LOA-001, vía
+  `GameManager.save_applied`) no debería activarse en este flujo porque el respawn no
+  cambia de escena — pero si el jugador muere inmediatamente después de cruzar de zona
+  (antes de que el HP se estabilice), verificar que `stats.max_hp` usado para el reset
+  sea el correcto y no un valor por defecto de `StatsSystem.create_character()`.
+- Si se reutiliza el `ColorRect` de `transition.gd` para el fade de muerte, cuidado con
+  `DialogueManager.force_close()` (línea llamada dentro de `to_scene()`): la muerte no
+  debería forzar el cierre de un diálogo que no está relacionado, salvo que sea el caso
+  del riesgo anterior.
 
 ## Casos de QA
 
-_(pendientes — dependen de los criterios de aceptación, que dependen de la decisión de
-diseño de arriba)._
+| ID | Precondición | Pasos | Resultado esperado |
+|----|--------------|-------|--------------------|
+| TC-P-25 | Jugador en `varek_camp.tscn`, HP bajo, cerca de un `HollowGuard` | Dejar que el guardia lo mate | El jugador no va al menú principal; reaparece en `Vector2(430, 500)` con HP completo |
+| TC-P-26 | Partida guardada previamente (ej. subió de nivel) | Morir en combate | `user://savegame.json` sigue existiendo después de morir |
+| TC-P-27 | Jugador con `jeicok_quest_state` avanzado y algún ítem en el inventario | Morir en `varek_camp.tscn` | Tras reaparecer, el flag de quest y el inventario son idénticos a antes de morir |
+| TC-P-28 | Jugador con HP a 0 | Observar el instante de la muerte | Aparece un feedback visual (ej. fade) antes de recuperar el control; no es instantáneo |
+| TC-P-29 | Jugador muere y reaparece en el spawn | Revisar la consola de Godot | No aparece ningún error ni warning nuevo asociado a la muerte |

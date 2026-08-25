@@ -1,17 +1,35 @@
 [gd_scene format=3 uid="uid://valdrek001"]
 
-[ext_resource type="PackedScene" uid="uid://player001" path="res://scenes/entities/player/player.tscn" id="1_player"]
-[ext_resource type="PackedScene" uid="uid://hud001"    path="res://scenes/ui/hud/hud.tscn"            id="2_hud"]
-[ext_resource type="Script"      path="res://scenes/world/map_loader.gd"                              id="4_maploader"]
+[ext_resource type="PackedScene" uid="uid://player001" path="res://scenes/entities/player/player.tscn"           id="1_player"]
+[ext_resource type="PackedScene" uid="uid://hud001"    path="res://scenes/ui/hud/hud.tscn"                       id="2_hud"]
+[ext_resource type="Script"      path="res://scenes/world/map_loader.gd"                                         id="4_maploader"]
+[ext_resource type="PackedScene" uid="uid://jeicok001" path="res://scenes/entities/npc/jeicok/jeicok.tscn"       id="5_jeicok"]
+[ext_resource type="PackedScene" uid="uid://ngate001"  path="res://scenes/world/valdrek/north_gate.tscn"         id="6_ngate"]
 
 [node name="Valdrek" type="Node2D"]
 
 [node name="MapLoader" type="Node2D" parent="."]
 script = ExtResource("4_maploader")
-tmj_path = "res://assets/data/maps/afueras.tmj"
+tmj_path = "res://assets/data/maps/valdrek_demo.tmj"
 
+; Spawn en la plaza sur (tile 40,182). Calibrado contra los WAYPOINTS de Jeicok
+; (jeicok.gd:5-11): a >=96 px del mas cercano —para no aparecer dentro de su radio
+; de interaccion— y con los cuatro dentro del encuadre inicial de la camara.
+; NorthGate queda 864 px al norte, en linea recta.
 [node name="Player" parent="." instance=ExtResource("1_player")]
-position = Vector2(512, 512)
+position = Vector2(1280, 5824)
+z_index = 1
+
+; La posicion la pisa jeicok.gd:_on_ready_npc(), que elige un WAYPOINT al azar.
+; Se deja el centro de la plaza como referencia visual en el editor.
+[node name="Jeicok" parent="." instance=ExtResource("5_jeicok")]
+position = Vector2(1280, 5600)
+z_index = 1
+
+; Salida norte: camino central (x 1040-1520 segun valdrek_props.gd), al norte de
+; la Casa del Quince (y 5080). Fuera de la huella de todo edificio previsto.
+[node name="NorthGate" parent="." instance=ExtResource("6_ngate")]
+position = Vector2(1280, 4960)
 z_index = 1
 
 [node name="HUD" parent="." instance=ExtResource("2_hud")]

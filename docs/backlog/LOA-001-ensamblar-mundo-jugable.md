@@ -1,37 +1,29 @@
 ---
 id: LOA-001
 titulo: Ensamblar el mundo jugable — instanciar Jeicok y la salida norte en Valdrek
-estado: backlog
+estado: listo
 prioridad: P0
 estimacion: S
 area: sistemas
 depende_de: []
 ---
 
-## ⚠️ PENDIENTE DE DEFINICIÓN
+## Decisión de mapa — ver ADR-003
 
-`valdrek.tscn` (la escena de "Nueva Partida" y "Continuar") carga
-`assets/data/maps/afueras.tmj` — un mapa genérico de 50×50 tiles que **también** usa
-`scenes/world/afueras/afueras.tscn`, una escena sin ninguna referencia entrante en el
-repo (ni desde menú, ni desde ninguna transición). Al mismo tiempo existe
-`assets/data/maps/valdrek_demo.tmj` (80×200 tiles), sin usar en ninguna escena.
+[ADR-003](../decisiones/ADR-003-valdrek-es-valdrek-demo.md) cierra la ambigüedad que
+tenía este ticket: **Valdrek es `assets/data/maps/valdrek_demo.tmj`** (80×200 tiles =
+2560×6400 px). El `tmj_path` que hoy carga `valdrek.tscn`
+(`assets/data/maps/afueras.tmj`, 50×50 tiles = 1600×1600 px) es un bug, no una decisión
+de diseño — la evidencia son los waypoints de Jeicok (`jeicok.gd:5-11`) y las
+coordenadas de `valdrek_props.gd`, que solo tienen sentido dentro de un mapa de
+6400 px de alto.
 
-No hay forma de resolver desde el repo cuál mapa está pensado para ser "Valdrek":
-- Si es `afueras.tmj` (lo que carga hoy `valdrek.tscn`), entonces `afueras.tscn` es una
-  escena huérfana/de prueba que se puede ignorar o borrar.
-- Si es `valdrek_demo.tmj` (por nombre, el candidato obvio), entonces `valdrek.tscn`
-  está apuntando al mapa equivocado y hay que corregir el `tmj_path` del `MapLoader`
-  antes de posicionar nada dentro.
+La recomendación original del analista (usar `afueras.tmj` por costo cero, sin tocar el
+`MapLoader`) queda **desestimada**: minimizaba el esfuerzo de este ticket puntual, pero
+ignoraba que todo el contenido de Jeicok y los props de Valdrek ya estaba escrito para
+el mapa grande. Corregir el `tmj_path` es más barato que reescribir ese contenido.
 
-Esta decisión la tiene que tomar 🗺️ LEVEL (o el Game Director). Mientras no se resuelva,
-este ticket no puede pasar a `listo`: las posiciones de Jeicok y de la salida norte
-dependen directamente de qué mapa se usa (1600×1600 px vs. 2560×6400 px).
-
-**Recomendación del analista (no es decisión):** usar `afueras.tmj`, porque es el mapa
-que ya está cableado en la escena real de juego (`valdrek.tscn`) y no requiere tocar el
-`MapLoader`. Cambiar a `valdrek_demo.tmj` implica editar `tmj_path` y volver a calibrar
-todas las posiciones, con cero beneficio verificado (nadie confirmó que ese mapa esté
-más terminado o sea más apropiado).
+**Ticket desbloqueado. Pasa a `listo`.**
 
 ## Contexto
 
@@ -50,13 +42,15 @@ Verificado leyendo `scenes/world/valdrek/valdrek.tscn` completo:
 
 ```
 [node name="Valdrek" type="Node2D"]
-[node name="MapLoader" type="Node2D" parent="."]   # tmj_path = afueras.tmj
-[node name="Player" parent="." instance=...]
+[node name="MapLoader" type="Node2D" parent="."]   # tmj_path = afueras.tmj (bug, ver ADR-003)
+[node name="Player" parent="." instance=...]       # position = Vector2(512, 512) — del mapa viejo
 [node name="HUD" parent="." instance=...]
 ```
 
 Solo hay tres nodos: `MapLoader`, `Player`, `HUD`. No hay ningún NPC ni ninguna salida
-instanciada.
+instanciada. `tmj_path` es un `@export var` de `map_loader.gd:3` (default
+`mapv1.tmj`), seteado por instancia en cada `.tscn` — corregirlo en `valdrek.tscn` es un
+cambio de una línea, no toca `map_loader.gd`.
 
 - `scenes/entities/npc/jeicok/jeicok.tscn` existe (script `jeicok.gd`, ~2.239 líneas,
   quest completa) pero no está instanciado en ninguna escena del repo (`grep` de
@@ -73,10 +67,11 @@ instanciada.
 - `scenes/world/valdrek/valdrek_props.gd` y `valdrek_guard.gd` existen como scripts
   sueltos (sin `.tscn` propio) y tampoco están referenciados en ninguna escena.
   `valdrek_props.gd` dibuja edificios/humo/NPCs decorativos por código a coordenadas
-  fijas (ej. `Vector2(1129, 5080)` para la Casa del Quince) que asumen un mapa mucho más
-  grande que `afueras.tmj` (50×50 tiles = 1600×1600 px) — otra señal a favor de que estos
-  props fueron pensados para `valdrek_demo.tmj` (80×200 = 2560×6400 px). Quedan fuera de
-  alcance de este ticket (ver "No entra").
+  fijas (ej. `Vector2(1129, 5080)` para la Casa del Quince, `Vector2(470, 5900)` para la
+  herrería) que solo tienen sentido dentro de `valdrek_demo.tmj` (80×200 = 2560×6400 px)
+  — confirmado por ADR-003. Dejan de ser código huérfano una vez corregido el
+  `tmj_path`, pero instanciarlos sigue fuera de alcance de este ticket: ver
+  [LOA-004](LOA-004-instanciar-props-guardias-valdrek.md).
 
 Del otro lado, `varek_camp.tscn` **sí** está completo: `Player`, cuatro `HollowGuard`,
 `Varek` (instanciado en `Vector2(430, 195)`) y `HUD`. `varek_camp.gd` (71 líneas, leído
@@ -93,11 +88,16 @@ apuntan los dos a `res://scenes/world/valdrek/valdrek.tscn`.
 ## Alcance
 
 ### Entra
+- Corregir `tmj_path` de `MapLoader` en `valdrek.tscn`, de
+  `res://assets/data/maps/afueras.tmj` a `res://assets/data/maps/valdrek_demo.tmj`.
+- Recalibrar la posición del `Player` en `valdrek.tscn`: `Vector2(512, 512)` pertenece
+  al mapa de 1600×1600 y no es válida en el mapa de 2560×6400. Fijar un spawn dentro del
+  área caminable de `valdrek_demo.tmj`, probado en el editor (no calculado a ciegas).
 - Instanciar `Jeicok` (`jeicok.tscn`) dentro de `valdrek.tscn`, en una posición dentro
-  de los límites jugables del mapa que carga `MapLoader` (según se resuelva la
-  ambigüedad de arriba).
+  de los límites jugables de `valdrek_demo.tmj` — coherente con los waypoints que ya
+  tiene `jeicok.gd:5-11` (ej. `Vector2(1120, 5600)`, `Vector2(1280, 5408)`).
 - Instanciar `NorthGate` (`north_gate.tscn`) dentro de `valdrek.tscn`, en una posición
-  alcanzable a pie desde el spawn del jugador y dentro de los límites del mapa.
+  alcanzable a pie desde el nuevo spawn del jugador y dentro de los límites del mapa.
 - Verificar en juego el recorrido completo: Valdrek → interactuar con Jeicok → arranca
   la quest → caminar hasta `NorthGate` → interactuar → transición a `varek_camp.tscn` →
   interactuar con Varek → caminar hasta `EXIT_POS` → interactuar → transición de vuelta
@@ -106,27 +106,30 @@ apuntan los dos a `res://scenes/world/valdrek/valdrek.tscn`.
   ni fuera de los límites de cámara (`_apply_camera_limits` en `map_loader.gd:232`).
 
 ### No entra
-- Resolver la ambigüedad del mapa por decisión propia — eso es lo que bloquea el pase a
-  `listo`.
 - `valdrek_props.gd` (edificios, humo, NPCs decorativos) y `valdrek_guard.gd` (guardia
-  con diálogo de relleno) — no son necesarios para completar la quest y sus coordenadas
-  hardcodeadas ya asumen un mapa distinto al que usa hoy `valdrek.tscn`. Si se resuelve
-  la ambigüedad a favor de `valdrek_demo.tmj`, instanciarlos es candidato a un ticket
-  aparte.
+  con diálogo de relleno) — no son necesarios para completar la quest. Instanciarlos es
+  [LOA-004](LOA-004-instanciar-props-guardias-valdrek.md), que depende de este ticket.
 - Corregir el reseteo de stats al cambiar de zona (ver Riesgos) — se documenta acá
   porque este ticket es la primera transición de zona real del juego, pero el fix es
   responsabilidad de un ticket propio sobre `player.gd`/`GameManager`.
 - Cualquier cambio a `map_loader.gd` para que lea capas de objetos del `.tmj` — no hace
   falta si Jeicok y la puerta se instancian directamente en la `.tscn`.
+- Borrar `afueras.tmj` / `afueras.tscn` — quedan sin referencias entrantes pero no se
+  tocan (ver ADR-003, Consecuencias).
 - Combate, audio, cierre de quest — cubiertos por otros bloques de M1.
 
 ## Criterios de aceptación
 
+- [ ] `MapLoader.tmj_path` en `valdrek.tscn` es
+      `res://assets/data/maps/valdrek_demo.tmj`.
+- [ ] La posición del nodo `Player` en `valdrek.tscn` ya no es `Vector2(512, 512)`;
+      queda dentro del área caminable de `valdrek_demo.tmj`, verificado abriendo el
+      mapa en el editor (no en negro, no dentro de colisión).
 - [ ] `valdrek.tscn` tiene un nodo `Jeicok` instanciado desde `jeicok.tscn`, ubicado
       dentro del área caminable del mapa activo.
 - [ ] `valdrek.tscn` tiene un nodo `NorthGate` instanciado desde `north_gate.tscn`,
-      ubicado dentro del área caminable del mapa activo y alcanzable a pie desde
-      `Vector2(512, 512)` (spawn actual del jugador).
+      ubicado dentro del área caminable del mapa activo y alcanzable a pie desde el
+      nuevo spawn del jugador.
 - [ ] Al acercarse a Jeicok a menos de la distancia de interacción de su script, aparece
       el prompt de interacción y `F` abre el diálogo de la quest.
 - [ ] Al acercarse a `NorthGate` a menos de 70px (`INTERACT_RANGE`), aparece `[ F ]` y al
@@ -141,14 +144,14 @@ apuntan los dos a `res://scenes/world/valdrek/valdrek.tscn`.
 
 ## Archivos probablemente afectados
 
-- `scenes/world/valdrek/valdrek.tscn` — agregar nodos `Jeicok` y `NorthGate` con
-  posición.
+- `scenes/world/valdrek/valdrek.tscn` — corregir `tmj_path` del `MapLoader`,
+  recalibrar `position` del `Player`, agregar nodos `Jeicok` y `NorthGate` con posición.
 - `scenes/world/valdrek/north_gate.tscn` / `north_gate.gd` — sin cambios esperados,
   solo instanciar.
 - `scenes/entities/npc/jeicok/jeicok.tscn` / `jeicok.gd` — sin cambios esperados, solo
   instanciar.
-- `scenes/world/map_loader.gd` — solo si se decide cambiar `tmj_path` por la ambigüedad
-  del mapa (fuera del alcance mínimo de este ticket).
+- `scenes/world/map_loader.gd` — sin cambios esperados; `tmj_path` se corrige por
+  instancia en `valdrek.tscn`, no en el script.
 
 ## Riesgos
 
@@ -166,9 +169,12 @@ apuntan los dos a `res://scenes/world/valdrek/valdrek.tscn`.
   visible en juego (hasta ahora no había ninguna transición real). No se corrige acá,
   pero hay que jugarlo sabiendo que el jugador puede "perder" progreso de combate al
   cruzar la puerta norte — candidato a ticket P0/P1 aparte antes de cerrar M1.
-- **Posiciones a ciegas.** Sin resolver qué mapa usa Valdrek, cualquier posición que se
-  fije para Jeicok o la puerta puede quedar dentro de un tile bloqueante o fuera del
-  área caminable real. Hay que probar en el editor, no solo calcular coordenadas.
+- **Posiciones a ciegas.** `valdrek_demo.tmj` es 4x más grande que el mapa que se usaba
+  hasta ahora (2560×6400 vs. 1600×1600). Cualquier posición que se fije para el spawn
+  del jugador, Jeicok o la puerta a partir de los comentarios de tile de `jeicok.gd`
+  puede igual quedar dentro de un tile bloqueante o fuera del área caminable real si no
+  se prueba en el editor — los comentarios indican intención de diseño, no garantizan
+  que el tile sea walkable hoy.
 - **`get_nodes_in_group("player")[0]`** se usa en `map_loader.gd:236`, `north_gate.gd:49`
   y `varek_camp.gd:64` para encontrar al jugador. Con un solo jugador no rompe nada,
   pero es la misma deuda de "cierra la puerta al co-op" ya detectada — no se toca acá.

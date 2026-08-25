@@ -37,6 +37,38 @@ de M1, el ticket está mal.
 
 ---
 
+## 2026-08-24 — Desbloqueo de LOA-001 y LOA-003 vía ADR-003 y ADR-004
+
+**Tickets movidos:** LOA-001 → listo, LOA-003 → listo. Se creó LOA-004 (backlog, P2)
+para instanciar `valdrek_props.gd` y `valdrek_guard.gd`, separado de LOA-001.
+
+**Decisiones cerradas:**
+- [ADR-003](decisiones/ADR-003-valdrek-es-valdrek-demo.md) — Valdrek es
+  `valdrek_demo.tmj` (2560×6400 px), no `afueras.tmj`. El `tmj_path` actual de
+  `valdrek.tscn` es un bug, no una decisión: los waypoints de Jeicok
+  (`jeicok.gd:5-11`, ej. `y = 5600`) y las coordenadas de `valdrek_props.gd` solo tienen
+  sentido en el mapa grande. La recomendación anterior del analista de usar
+  `afueras.tmj` (por costo cero) queda desestimada por esta evidencia.
+- [ADR-004](decisiones/ADR-004-muerte-sin-castigo.md) — al morir, el jugador reaparece
+  en el punto de entrada de la escena activa con HP completo; la partida guardada no se
+  borra y los flags de quest se conservan. La muerte es una interrupción, no un castigo
+  — coherente con ADR-002 (combate "decente, no profundo" en M1).
+
+**Cambios:** ninguno en el juego todavía — sesión de refinamiento de tickets, no de
+implementación. LOA-001 y LOA-003 quedaron reescritos con Alcance, Criterios de
+aceptación y Casos de QA completos, listos para que DEV los tome.
+
+**Deuda nueva detectada:** ninguna nueva. Se reafirmó como riesgo documentado (no
+bloqueante) que `enemy.gd` no chequea `DialogueManager.is_active()` antes de atacar —
+relevante para LOA-003 porque en teoría un `HollowGuard` podría matar al jugador durante
+un diálogo de Varek.
+
+**Siguiente:** DEV puede tomar LOA-001 y/o LOA-003 en paralelo. LOA-004 queda en
+`backlog` con una pregunta abierta para 🗺️ LEVEL / 📖 NARRATIVE (cantidad y ubicación de
+guardias, línea de diálogo) antes de poder pasar a `listo`.
+
+---
+
 ## 2026-08-24 — Refinamiento de los primeros tickets de M1
 
 **Tickets creados:** LOA-001 (backlog, P0), LOA-002 (listo, P1), LOA-003 (backlog, P1).
