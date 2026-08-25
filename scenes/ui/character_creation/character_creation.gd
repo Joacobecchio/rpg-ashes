@@ -58,6 +58,9 @@ const PREVIEW_BOX: Rect2 = Rect2(646, 20,  622, 632)
 #   stat_rows  : centro vertical de HP / MP / STR / DEX / INT / VIT
 #   stat_row_h : alto de una fila de atributo
 #   slot_x0/x1 : extremos del slot rectangular donde van número y barra
+#   bonus_body : interior libre del recuadro de bonificaciones, por debajo del
+#                título pintado (medido sobre el PNG: ES 0.023-0.843 x 0.353-0.866,
+#                EN 0.020-0.845 x 0.352-0.872, menos un margen de respiro)
 const LAYOUT_ES: Dictionary = {
 	"name_box":   Rect2(0.221, 0.278, 0.592, 0.073),
 	"sel_rows":   [0.4033, 0.4663, 0.5312, 0.5947],
@@ -69,6 +72,7 @@ const LAYOUT_ES: Dictionary = {
 	"stat_row_h": 0.0843,
 	"slot_x0":    0.186,
 	"slot_x1":    0.838,
+	"bonus_body": Rect2(0.055, 0.385, 0.760, 0.455),
 }
 const LAYOUT_EN: Dictionary = {
 	"name_box":   Rect2(0.185, 0.303, 0.633, 0.088),
@@ -81,6 +85,7 @@ const LAYOUT_EN: Dictionary = {
 	"stat_row_h": 0.0843,
 	"slot_x0":    0.186,
 	"slot_x1":    0.825,
+	"bonus_body": Rect2(0.052, 0.383, 0.765, 0.452),
 }
 
 # Ventana interior del recuadro de vista previa (donde entra el personaje).
@@ -109,6 +114,58 @@ const STAT_BAR_MAX: Dictionary = {
 
 const STAT_KEYS: Array[String] = ["hp", "mp", "atk", "dex", "mag", "vit"]
 
+# ── Panel de bonificaciones ───────────────────────────────────────────────────
+# Traduce las claves de StatsSystem a las siglas que el arte ya pinta en el
+# recuadro de atributos. No se inventa vocabulario nuevo: atk=STR, mag=INT.
+const STAT_ABBR: Dictionary = {
+	"hp": "HP", "mp": "MP", "atk": "STR", "dex": "DEX", "mag": "INT", "vit": "VIT",
+}
+
+# Filas del panel, en orden de arriba hacia abajo.
+const BONUS_ROWS: Array[String] = ["attack", "affinity", "faction", "compat"]
+
+# Solo estas claves de FACTIONS son bonus planos de atributo (region no lo es).
+const FACTION_BONUS_KEYS: Array[String] = ["atk", "dex", "mag", "vit"]
+
+# Cuántos multiplicadores de clase se muestran en la fila de afinidad.
+const AFFINITY_COUNT: int = 2
+# Candidatos a afinidad: solo los atributos que el jugador ve en el panel de al
+# lado. armor y mres tienen multiplicador pero no sigla en el arte — ver reporte.
+const AFFINITY_KEYS: Array[String] = STAT_KEYS
+
+const MULT_SIGN:  String = "\u00d7"
+const BONUS_SEP:  String = "   "
+
+const BONUS_LABEL_W:   float = 0.30  # ancho de la columna de etiqueta, en fracción del interior
+const BONUS_COL_GAP:   float = 0.03  # separación etiqueta/valor, en fracción del interior
+const BONUS_LABEL_FONT_RANGE: Vector2i = Vector2i(7, 11)
+const BONUS_VALUE_FONT_RANGE: Vector2i = Vector2i(8, 13)
+
+const BONUS_LABEL_COLOR: Color = Color(0.62, 0.55, 0.40)
+const BONUS_VALUE_COLOR: Color = Color(0.92, 0.86, 0.66)
+
+# Color por nivel de compatibilidad, indexado por el valor de is_compatible().
+const COMPAT_COLORS: Array[Color] = [
+	Color(0.78, 0.26, 0.22),  # 0 — rechazo (rojo apagado)
+	Color(0.74, 0.72, 0.68),  # 1 — tolerada (neutro)
+	Color(0.96, 0.78, 0.32),  # 2 — afinidad natural (dorado)
+]
+
+# Textos del panel por idioma. Mismo criterio que LAYOUT_ES/LAYOUT_EN: se resuelve
+# por _lang(), no se hardcodea español suelto en el código.
+const BONUS_TEXT_ES: Dictionary = {
+	"labels": { "attack": "Ataque", "affinity": "Clase", "faction": "Facción", "compat": "Vínculo" },
+	"attack": { "melee": "Cuerpo a cuerpo", "ranged": "Distancia", "magic": "Mágico" },
+	"compat": ["Rechazo", "Tolerada", "Afinidad natural"],
+	"empty":  "—",
+}
+const BONUS_TEXT_EN: Dictionary = {
+	"labels": { "attack": "Attack", "affinity": "Class", "faction": "Faction", "compat": "Bond" },
+	"attack": { "melee": "Melee", "ranged": "Ranged", "magic": "Magic" },
+	"compat": ["Rejected", "Tolerated", "Natural affinity"],
+	"empty":  "—",
+}
+
 const ARROW_LEFT_PATH:  String = "res://assets/images/ui/character-creation/buttons/arrows/arrow-left.png"
 const ARROW_RIGHT_PATH: String = "res://assets/images/ui/character-creation/buttons/arrows/arrow-right.png"
 
@@ -129,11 +186,13 @@ var _preview_img: TextureRect
 var _stat_bars:   Dictionary = {}
 var _stat_labels: Dictionary = {}
 var _sel_labels:  Dictionary = {}
+var _bonus_values: Dictionary = {}
 
 # Rect2 realmente ocupado por cada recuadro en pantalla. Todo el contenido
 # dinámico se posiciona contra esto, no contra píxeles hardcodeados.
 var _left_rect:  Rect2 = Rect2()
 var _stats_rect: Rect2 = Rect2()
+var _bonus_rect: Rect2 = Rect2()
 
 # Ancho completo de la barra de atributos (se calcula al construir el panel).
 var _bar_full_w: float = 0.0
@@ -193,12 +252,14 @@ func _build_ui() -> void:
 
 	_build_attr_panel()
 
-	# Panel bonificaciones (bottom-center) — decorativo por ahora, sin contenido.
-	# Anclado abajo para compartir base con el panel de atributos.
-	_add_frame(_ui(
+	# Panel bonificaciones (bottom-center) — interior libre, todo el contenido es
+	# dinámico. Anclado abajo para compartir base con el panel de atributos.
+	_bonus_rect = _add_frame(_ui(
 		"res://assets/images/ui/character-creation/box/es/recuadro-bonificaciones.png",
 		"res://assets/images/ui/character-creation/box/en/box-bonuses.png"),
 		BONUS_BOX, ANCHOR_BOTTOM_LEFT)
+
+	_build_bonus_panel()
 
 	# Panel vista previa (derecho)
 	var preview_rect: Rect2 = _add_frame(_ui(
@@ -334,6 +395,160 @@ func _build_attr_panel() -> void:
 		_stat_bars[key] = bar
 		add_child(bar)
 
+# ── Panel bonificaciones ──────────────────────────────────────────────────────
+
+# El recuadro no trae labels pintados: se dibujan etiqueta y valor por fila,
+# dentro del interior libre que queda por debajo del título "Bonificaciones".
+func _build_bonus_panel() -> void:
+	var body: Rect2   = _sub_rect(_bonus_rect, _layout()["bonus_body"])
+	var row_h: float  = body.size.y / float(BONUS_ROWS.size())
+	var label_w: float = body.size.x * BONUS_LABEL_W
+	var gap: float     = body.size.x * BONUS_COL_GAP
+	var value_w: float = body.size.x - label_w - gap
+
+	# El texto cambia con la selección: el tamaño de fuente se calcula una sola
+	# vez contra el peor caso posible, así ninguna combinación desborda ni la
+	# tipografía salta al mover las flechas.
+	var txt: Dictionary = _bonus_text()
+	var label_font: int = _fit_font(_label_samples(), label_w, BONUS_LABEL_FONT_RANGE)
+	var value_font: int = _fit_font(_value_samples(), value_w, BONUS_VALUE_FONT_RANGE)
+
+	for i in BONUS_ROWS.size():
+		var key: String = BONUS_ROWS[i]
+		var top: float  = body.position.y + row_h * float(i)
+
+		var name_lbl := _make_bonus_label(
+			Rect2(body.position.x, top, label_w, row_h), label_font, BONUS_LABEL_COLOR)
+		name_lbl.text = txt["labels"][key]
+		add_child(name_lbl)
+
+		var val_lbl := _make_bonus_label(
+			Rect2(body.position.x + label_w + gap, top, value_w, row_h), value_font, BONUS_VALUE_COLOR)
+		_bonus_values[key] = val_lbl
+		add_child(val_lbl)
+
+func _make_bonus_label(rect: Rect2, font: int, color: Color) -> Label:
+	var lbl := Label.new()
+	lbl.position             = rect.position
+	lbl.size                 = rect.size
+	lbl.custom_minimum_size  = rect.size
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	lbl.vertical_alignment   = VERTICAL_ALIGNMENT_CENTER
+	lbl.clip_text            = true  # red de seguridad: nunca pisar el marco
+	lbl.add_theme_font_size_override("font_size", font)
+	lbl.add_theme_color_override("font_color", color)
+	return lbl
+
+func _refresh_bonus_panel() -> void:
+	var char_class: String = CLASSES[class_idx]
+	var faction: String    = FACTIONS[faction_idx]
+	var txt: Dictionary    = _bonus_text()
+
+	_bonus_values["attack"].text   = _attack_type_text(char_class)
+	_bonus_values["affinity"].text = _class_affinity_text(char_class)
+	_bonus_values["faction"].text  = _faction_bonus_text(faction)
+
+	# La matriz de compatibilidad estaba diseñada y sin usar: esta es la única
+	# superficie donde el jugador ve si su combinación tiene sentido en el mundo.
+	var compat: int = clampi(StatsSystem.is_compatible(char_class, faction), 0, COMPAT_COLORS.size() - 1)
+	var compat_lbl: Label = _bonus_values["compat"]
+	compat_lbl.text = txt["compat"][compat]
+	compat_lbl.add_theme_color_override("font_color", COMPAT_COLORS[compat])
+
+# ── Textos del panel de bonificaciones ────────────────────────────────────────
+
+func _bonus_text() -> Dictionary:
+	return BONUS_TEXT_EN if _lang() == "en" else BONUS_TEXT_ES
+
+func _attack_type_text(char_class: String) -> String:
+	var txt: Dictionary  = _bonus_text()
+	var atype: String    = StatsSystem.CLASSES.get(char_class, {}).get("attack_type", "")
+	return txt["attack"].get(atype, txt["empty"])
+
+# Los AFFINITY_COUNT multiplicadores más altos de la clase. Empates: gana el
+# primero en AFFINITY_KEYS, para que el orden no dependa del sort.
+func _class_affinity_text(char_class: String) -> String:
+	var mult: Dictionary = StatsSystem.CLASSES.get(char_class, {})
+	if mult.is_empty():
+		return _bonus_text()["empty"]
+
+	var picked: Array[String] = []
+	for _i in AFFINITY_COUNT:
+		var best: String   = ""
+		var best_v: float  = -INF
+		for key in AFFINITY_KEYS:
+			if picked.has(key):
+				continue
+			var v: float = float(mult.get(key, 0.0))
+			if v > best_v:
+				best_v = v
+				best   = key
+		if best.is_empty():
+			break
+		picked.append(best)
+
+	var parts: PackedStringArray = PackedStringArray()
+	for key in picked:
+		parts.append("%s %s%s" % [STAT_ABBR[key], MULT_SIGN, _fmt_mult(float(mult[key]))])
+	return BONUS_SEP.join(parts)
+
+func _faction_bonus_text(faction: String) -> String:
+	var f: Dictionary = StatsSystem.FACTIONS.get(faction, {})
+	var parts: PackedStringArray = PackedStringArray()
+	for key in FACTION_BONUS_KEYS:
+		var v: int = int(f.get(key, 0))
+		if v == 0:
+			continue
+		parts.append("%s%d %s" % ["+" if v > 0 else "", v, STAT_ABBR[key]])
+	if parts.is_empty():
+		return _bonus_text()["empty"]
+	return BONUS_SEP.join(parts)
+
+# 1.5 -> "1.5", 1.0 -> "1", 0.75 -> "0.75". Sin ceros de relleno.
+func _fmt_mult(value: float) -> String:
+	var s: String = "%.2f" % value
+	while s.ends_with("0"):
+		s = s.left(s.length() - 1)
+	if s.ends_with("."):
+		s = s.left(s.length() - 1)
+	return s
+
+# Todos los textos que puede llegar a mostrar cada columna, para dimensionar la
+# fuente contra el peor caso en vez de contra la selección inicial.
+func _label_samples() -> Array[String]:
+	var out: Array[String] = []
+	for key in BONUS_ROWS:
+		out.append(_bonus_text()["labels"][key])
+	return out
+
+func _value_samples() -> Array[String]:
+	var out: Array[String] = []
+	var txt: Dictionary = _bonus_text()
+	for value in txt["attack"].values():
+		out.append(String(value))
+	for value in txt["compat"]:
+		out.append(String(value))
+	for char_class in CLASSES:
+		out.append(_class_affinity_text(char_class))
+	for faction in FACTIONS:
+		out.append(_faction_bonus_text(faction))
+	return out
+
+# Mayor tamaño del rango con el que TODAS las muestras entran en max_w.
+func _fit_font(samples: Array[String], max_w: float, limits: Vector2i) -> int:
+	var font: Font = get_theme_font("font", "Label")
+	var size: int  = limits.y
+	while size > limits.x:
+		var fits: bool = true
+		for s in samples:
+			if font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > max_w:
+				fits = false
+				break
+		if fits:
+			break
+		size -= 1
+	return size
+
 # ── Panel vista previa ────────────────────────────────────────────────────────
 
 func _build_preview_panel(frame_rect: Rect2) -> void:
@@ -375,6 +590,8 @@ func _refresh() -> void:
 		var pct: float = clampf(float(val) / float(STAT_BAR_MAX.get(key, 100)), 0.0, 1.0)
 		_stat_bars[key].size.x = _bar_full_w * pct
 		_stat_labels[key].text = str(val)
+
+	_refresh_bonus_panel()
 
 # ── Acciones ──────────────────────────────────────────────────────────────────
 
