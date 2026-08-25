@@ -2,7 +2,7 @@
 
 > Este archivo se carga automáticamente al inicio de cada sesión.
 > Contiene TODO el contexto que necesitás para colaborar sin re-explicar nada.
-> Última actualización: 2026-05-25
+> Última actualización: 2026-08-24
 
 ---
 
@@ -14,10 +14,15 @@
 **Género:** Action RPG narrativo, top-down, oscuro. Sea of Stars + Diablo 3.
 **Plataforma:** Desktop PC (Windows priority, Mac/Linux opcional). No web, no mobile.
 **Estado actual:** Single-player en desarrollo. Co-op para después.
+**Milestone activo:** M1 — Demo jugable. Criterio de salida y alcance en `docs/progreso.md`.
+**Decisiones cerradas:** ADR-001 (el juego es 2D), ADR-002 (demo narrativa primero).
+No reabrirlas — ver `docs/decisiones/`.
 
 **Mundo:** Eryndor — 7 regiones, The Ashfall como evento lore central.
 **Zona activa:** Valdrek (ciudad hub). Zona Varek (norte).
-**Quest principal activa:** "Las Cenizas que Quedan" — ✅ COMPLETA (todos los paths A/B/C/D/E/F1/F2).
+**Quest principal activa:** "Las Cenizas que Quedan" — diálogo y ramas ✅ COMPLETOS
+(A/B/C/D/E/F1/F2), pero ⚠️ **no alcanzable jugando**: `valdrek.tscn` no instancia a
+Jeicok ni la salida norte. Ver ticket LOA-001.
 
 ---
 
@@ -168,11 +173,17 @@ Si se pide código para algo en la lista sin spec previa:
 
 ### Gaps conocidos
 
+- **Mundo sin ensamblar (P0).** `valdrek.tscn` solo tiene MapLoader + Player + HUD.
+  Jeicok, `north_gate`, props y guardias existen como escenas pero nada los instancia.
+  La quest no es alcanzable jugando. → LOA-001
+- **Stats se reconstruyen por escena.** `player.gd` llama a `StatsSystem.create_character()`
+  en cada `_ready()`: al cambiar de zona se resetean HP/XP.
 - Player muy básico — sin skills, sin equipamiento visual, sin level-up UI
-- Enemy AI base: estado desconocido
-- Audio: presumiblemente ausente
+- Audio: ausente
 - Save/Load UI: SaveSystem existe pero no hay pantalla de carga desde menú
-- Solo Valdrek + Varek Camp confirmados — 6 regiones sin implementar
+- `valdrek.tscn` carga `afueras.tmj`: Valdrek y Afueras son hoy la misma zona.
+  `valdrek_demo.tmj` existe sin usar. Ambigüedad sin resolver.
+- Solo Valdrek + Varek Camp — 6 regiones sin implementar
 
 ---
 
@@ -186,14 +197,14 @@ Si se pide código para algo en la lista sin spec previa:
 |---------|---------|-------|
 | TC-01_dialogo.csv | DialogueManager, dialogue_box, choices | 14 |
 | TC-02_inventario.csv | InventorySystem, items, bendición | 13 |
-| TC-03_quest_cenizas.csv | Quest completa — todos los paths | 61 |
+| TC-03_quest_cenizas.csv | Quest completa — todos los paths | 77 |
 | TC-04_npcs.csv | Jeicok, Varek, Hollow Guards | 22 |
-| TC-05_player.csv | Movimiento, combate, stats | 15 |
-| TC-06_ui.csv | HUD, menús, pausa, char creation | 16 |
-| TC-07_save_load.csv | SaveSystem — guardar/cargar | 14 |
+| TC-05_player.csv | Movimiento, combate, stats | 16 |
+| TC-06_ui.csv | HUD, menús, pausa, char creation | 22 |
+| TC-07_save_load.csv | SaveSystem — guardar/cargar | 17 |
 | TC-08_i18n.csv | Cambio de idioma, tono narrativo | 13 |
 
-**Total sincronizado:** 168 casos en Notion.
+**Total:** 194 casos. (168 sincronizados a Notion; los 26 nuevos de 2026-08-24 aún no.)
 
 **Convención de IDs:**
 `TC-D` (Diálogo) | `TC-I` (Inventario) | `TC-Q` (Quest) | `TC-N` (NPCs) | `TC-P` (Player) | `TC-U` (UI) | `TC-S` (Save) | `TC-L` (i18n)

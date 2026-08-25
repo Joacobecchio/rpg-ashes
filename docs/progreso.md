@@ -20,6 +20,7 @@ Mientras eso no se cumpla, M1 no está terminado. Nada más define "listo".
 
 | # | Bloque | Por qué está |
 |---|--------|--------------|
+| B0 | Ensamblar el mundo jugable | `valdrek.tscn` solo tiene `MapLoader` + `Player` + `HUD`. Jeicok y la salida norte no están instanciados en ninguna escena — la quest es inalcanzable jugando. Bloquea todo lo demás. |
 | B1 | Combate que se sienta | Feedback de golpe, knockback, hitstop, muerte del player y respawn. `player.gd` hoy son 197 líneas básicas. |
 | B2 | Audio mínimo | Una pista ambiente + ~8 SFX. Es lo que más cambia la percepción por unidad de esfuerzo. |
 | B3 | Cierre de quest | Pantalla de final por camino. Hoy la quest resuelve pero el juego no termina. |
@@ -33,6 +34,44 @@ refactor de diálogo a datos · 3D · i18n completo · co-op · zonas nuevas
 
 Esta lista es tan importante como la de arriba. Si algo de acá aparece en un ticket
 de M1, el ticket está mal.
+
+---
+
+## 2026-08-24 — Refinamiento de los primeros tickets de M1
+
+**Tickets creados:** LOA-001 (backlog, P0), LOA-002 (listo, P1), LOA-003 (backlog, P1).
+
+**Hallazgo crítico:** `valdrek.tscn` (la escena real de "Nueva Partida" y "Continuar")
+solo instancia `MapLoader`, `Player` y `HUD`. Ni Jeicok (`jeicok.tscn`) ni la salida
+norte (`north_gate.tscn`) están instanciados en ninguna escena del repo, y
+`map_loader.gd` no spawnea nada desde el `.tmj` (solo carga tiles). Consecuencia
+directa: **la quest "Las Cenizas que Quedan" es inalcanzable jugando de punta a punta**
+hoy — el jugador entra a un mapa vacío sin forma de llegar a Jeicok ni a Varek Camp. Se
+agregó el bloque **B0** a M1, por encima de B1, porque sin esto ningún otro bloque es
+verificable jugando. Se abrió LOA-001 para resolverlo. Queda en estado `backlog` (no
+`listo`) porque además apareció una ambigüedad real que no se puede resolver desde el
+repo: `valdrek.tscn` carga `afueras.tmj` (mapa que también usa la escena huérfana
+`afueras.tscn`), mientras existe un `valdrek_demo.tmj` sin usar — no está claro cuál es
+el mapa real de Valdrek. Queda marcado como ⚠️ PENDIENTE DE DEFINICIÓN para 🗺️ LEVEL.
+
+**Cambios:** ninguno en el juego todavía — sesión de refinamiento, no de implementación.
+
+**Decisiones:** ninguna cerrada. Dos quedaron explícitamente abiertas y documentadas en
+los propios tickets: qué mapa usa Valdrek (LOA-001) y qué pasa cuando el jugador muere
+—punto de reaparición, si se conserva el save, si hay penalidad— (LOA-003).
+
+**Deuda nueva detectada:** ninguna nueva — se reafirmó y se referenció en riesgos la
+deuda ya reportada por el agente dev (reseteo de stats al cambiar de zona vía
+`GameManager.save_applied`, relevante para LOA-001 y LOA-003; floats en el round-trip de
+`SaveSystem`; `get_nodes_in_group("player")[0]` cerrando la puerta al co-op; `hud.gd`
+mostrando la clase en vez del nombre; CSVs de QA con filas de 12 columnas; conteo de QA
+desactualizado en `CLAUDE.md` §6 — 168 vs. 194 casos reales). Ninguna de estas bloquea
+LOA-001 o LOA-002, así que no se abrieron tickets propios todavía.
+
+**Siguiente:** que 🗺️ LEVEL (o el Game Director) resuelva qué `.tmj` es Valdrek para
+poder pasar LOA-001 a `listo`; que ⚙️ SYSTEMS defina el comportamiento de muerte/respawn
+para poder pasar LOA-003 a `listo`. Mientras tanto, LOA-002 puede tomarse en paralelo —
+no depende de ninguna de las dos decisiones.
 
 ---
 

@@ -37,11 +37,21 @@ mejoralo en el camino:
    `SpriteFrames` y `AtlasTexture` a mano, con rutas de archivo como constantes string.
    Se rompe en silencio si un asset se mueve. Lo correcto es `.tscn` con los recursos
    asignados en el editor.
-3. **Duplicación 2D/3D.** Conviven `player.gd`/`player_3d.gd`, `enemy.gd`/`enemy_3d.gd`,
-   mapas 2D y `world_3d`. Es una migración a medio hacer. **No elijas vos cuál gana** —
-   es una decisión de dirección. Preguntá antes de escribir código que asuma una de las
-   dos.
-4. **Trabajo sin commitear.** ~58 archivos sin trackear al momento de escribir esto.
+3. **Stats reconstruidos por escena.** `player.gd` llama a
+   `StatsSystem.create_character()` en cada `_ready()`. Al cambiar de zona, HP y XP
+   vuelven al máximo, y en una sesión de Continuar el personaje revierte a
+   humano/guerrero por defecto. El estado autoritativo tiene que vivir en un autoload,
+   no reconstruirse por escena — es además un requisito de multiplayer-readiness.
+   Necesita ticket: cambia la forma de un autoload.
+4. **`get_nodes_in_group("player")[0]`** en `map_loader.gd`, `north_gate.gd`,
+   `quince_door.gd`, `varek_camp.gd` y `hud.gd`. Es el patrón que cierra la puerta al
+   co-op.
+5. **`SaveSystem` devuelve floats donde guardó ints** (round-trip por JSON). Hoy es
+   benigno; tocar el formato de guardado requiere aprobación explícita.
+
+**Ya resuelto — no lo replantees:** el pivote 2D/3D se cerró en
+`docs/decisiones/ADR-001-2d-como-base.md`. El juego es 2D y el prototipo 3D salió del
+árbol. `assets/models/` queda parkeado a propósito; no lo borres.
 
 ## Cómo trabajás
 

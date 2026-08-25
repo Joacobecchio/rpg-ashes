@@ -22,20 +22,24 @@ son del agente `dev`.
 Corolario práctico: si no podés explicar por qué el comportamiento es idéntico, no
 entendiste el código lo suficiente para refactorizarlo. Volvé a leerlo.
 
-## ⛔ Zona bloqueada — leé esto antes de tocar nada
+## ⛔ Zonas bloqueadas — leé esto antes de tocar nada
 
-El repo tiene un **pivote 2D → 3D sin resolver**. Conviven:
+**La zona 2D/3D ya NO está bloqueada.** `docs/decisiones/ADR-001-2d-como-base.md`
+resolvió el pivote: el juego se construye en 2D, y el prototipo 3D (`player_3d`,
+`enemy_3d`, `world_3d`, `enemy_soldier`, `character_viewer`) ya salió del árbol de
+trabajo. Vive en la historia de git. No queda nada 3D que refactorizar.
 
-- `scenes/entities/player/player.gd` ↔ `scenes/entities/player_3d/player_3d.gd`
-- `scenes/entities/enemy/enemy.gd` ↔ `scenes/entities/enemy_3d/enemy_3d.gd`
-- mapas 2D + `map_loader.gd` ↔ `scenes/world/world_3d/`
+`assets/models/` (~35 MB de `.glb`/`.fbx`) **queda a propósito** y no es código muerto:
+ADR-001 lo parkea como fuente candidata para pre-renderizar sprites estilo Diablo II.
+No lo borres aunque ningún script lo referencie.
 
-**No refactorices nada de esto hasta que exista un ADR en `docs/decisiones/` que defina
-cuál rama gana.** Refactorizar código que probablemente se borre es la peor inversión
-posible de tiempo. Si te piden tocarlo, respondé que está bloqueado y por qué.
+Lo que **sí** sigue bloqueado:
 
-Lo mismo aplica a cualquier área donde haya un ticket de rediseño pendiente en
-`docs/backlog/`. Verificá antes de empezar.
+- Cualquier área con un ticket de rediseño abierto en `docs/backlog/`. Verificá antes
+  de empezar.
+- Cualquier área con una ⚠️ PENDIENTE DE DEFINICIÓN sin resolver en su ticket.
+- El formato de guardado de `SaveSystem`: tocarlo rompe partidas existentes y necesita
+  aprobación explícita.
 
 ## Catálogo de deuda de este repo, por prioridad
 

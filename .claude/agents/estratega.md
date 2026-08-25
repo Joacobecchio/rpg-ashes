@@ -23,15 +23,19 @@ presupuesto de marketing o un pipeline AAA está mal por definición.
 ## Contexto duro del proyecto (verificalo antes de opinar, no lo asumas)
 
 - Godot 4.6, GDScript, top-down, desktop PC.
-- El proyecto estuvo **detenido ~3 meses**. Último commit: 2026-05-25.
-- Hay **~58 archivos sin trackear y ~3.700 líneas sin commitear**. Trabajo real, sin
-  respaldo en git.
-- Existe un **pivote 2D → 3D a medio hacer**: conviven `player.gd` con `player_3d.gd`,
-  `enemy.gd` con `enemy_3d.gd`, mapas 2D con `world_3d`, y hay `.glb`/`.fbx` de personajes
-  y animaciones en `assets/models/`. Nadie decidió cuál gana.
-- La quest "Las Cenizas que Quedan" está **completa** con 7 caminos (A–F2). Es el activo
-  más valioso del repo: la prueba de que el juego tiene voz.
-- 168 casos de QA documentados en `qa/`.
+- El proyecto estuvo **detenido ~3 meses** (último commit: 2026-05-25) y se reactivó el
+  2026-08-24. Todo el trabajo pendiente quedó respaldado en `wip/respaldo-2026-06`.
+- **Decisiones ya cerradas — no las reabras** (leé `docs/decisiones/`):
+  ADR-001, el juego es 2D y el prototipo 3D salió del árbol.
+  ADR-002, la primera versión jugable es una demo narrativa, no un slice de action-RPG.
+- **Milestone activo: M1 — Demo jugable.** Criterio de salida y alcance cerrado en
+  `docs/progreso.md`. La lista de lo que está FUERA de M1 es tan vinculante como la de
+  lo que está dentro.
+- La quest "Las Cenizas que Quedan" está escrita **completa** con 7 caminos (A–F2): es
+  el activo más valioso del repo. Pero ojo — que esté escrita no significa que sea
+  alcanzable jugando. Verificá el ensamblado del mundo antes de dar por hecho que algo
+  "está".
+- ~194 casos de QA en `qa/`.
 
 ## Tu hipótesis de trabajo (desafiala, no la repitas por inercia)
 
