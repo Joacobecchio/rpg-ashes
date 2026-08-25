@@ -58,8 +58,9 @@ func _build() -> void:
 	_shadow = _make_radial(SHADOW_COLOR, SHADOW_CORE)
 	add_child(_shadow)
 
-	# La cabeza va DETRÁS del cuerpo (ver CharacterAppearance.HEAD_BEHIND_BODY):
-	# se agrega primero para quedar debajo en el z-order.
+	# El orden de z lo decide CharacterAppearance.HEAD_BEHIND_BODY: el primero que
+	# se agrega queda debajo. Hoy la cabeza va por delante para tapar el socket de
+	# cuello pintado en el cuerpo — el porqué está documentado en esa constante.
 	_head = _make_layer()
 	_body = _make_layer()
 	if Appearance.HEAD_BEHIND_BODY:

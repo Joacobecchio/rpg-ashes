@@ -32,11 +32,20 @@ const MODE_BASE:      int = 1
 # Variante de cabeza implícita del set MODE_BASE (la figura ya la trae dibujada).
 const HEAD_BASE: String = "base"
 
-# La cabeza se dibuja DETRÁS del cuerpo. Verificado a ojo sobre las 12
-# combinaciones humanas: los PNG de cabeza traen resto de recorte (halos claros
-# y cuellos de camisa) justo en su borde inferior, y dibujarlos por detrás los
-# esconde tras el torso. Por delante se ven como bandas grises sobre la piel.
-const HEAD_BEHIND_BODY: bool = true
+# La cabeza se dibuja POR DELANTE del cuerpo.
+#
+# Los cuerpos traen un socket de cuello pintado —un hueco oscuro en lo alto del
+# torso— que la cabeza tiene que TAPAR. Dibujándola por detrás, ese hueco queda
+# encima y se ve una banda negra entre la mandíbula y los hombros: la cabeza
+# parece flotar. Por delante, el cuello de la cabeza llena el socket y el
+# empalme se lee continuo.
+#
+# El costo: los PNG de cabeza traen resto de recorte (halo claro) en su borde
+# inferior, que por delante queda a la vista. Se compensa hundiendo la cabeza
+# ~0.030 del alto del cuerpo más de lo que haría falta geométricamente, para que
+# ese borde caiga por debajo de la línea de hombros. Los valores de PLACE_CHIN_Y
+# ya incluyen esa compensación.
+const HEAD_BEHIND_BODY: bool = false
 
 # ── Sets disponibles ──────────────────────────────────────────────────────────
 # Clave "<raza>_<genero>". Lo que no está acá, no tiene arte.
@@ -113,22 +122,22 @@ const PLACE_CHIN_Y:   int = 2
 
 const HEAD_PLACEMENT: Dictionary = {
 	"human_male_head-1": {
-		"front":         Vector3(0.335, 0.503, 0.030),
-		"profile-right": Vector3(0.335, 0.455, 0.040),
-		"back":          Vector3(0.335, 0.501, 0.050),
-		"profile-left":  Vector3(0.335, 0.545, 0.040),
+		"front":         Vector3(0.335, 0.503, 0.060),
+		"profile-right": Vector3(0.335, 0.455, 0.070),
+		"back":          Vector3(0.335, 0.501, 0.080),
+		"profile-left":  Vector3(0.335, 0.545, 0.070),
 	},
 	"human_male_head-2": {
-		"front":         Vector3(0.335, 0.503, 0.032),
-		"profile-right": Vector3(0.335, 0.455, 0.046),
-		"back":          Vector3(0.335, 0.501, 0.060),
-		"profile-left":  Vector3(0.335, 0.545, 0.046),
+		"front":         Vector3(0.335, 0.503, 0.062),
+		"profile-right": Vector3(0.335, 0.455, 0.076),
+		"back":          Vector3(0.335, 0.501, 0.090),
+		"profile-left":  Vector3(0.335, 0.545, 0.076),
 	},
 	"human_female_head-1": {
-		"front":         Vector3(0.330, 0.505, 0.062),
-		"profile-right": Vector3(0.330, 0.460, 0.062),
-		"back":          Vector3(0.330, 0.512, 0.070),
-		"profile-left":  Vector3(0.330, 0.548, 0.062),
+		"front":         Vector3(0.330, 0.505, 0.092),
+		"profile-right": Vector3(0.330, 0.460, 0.092),
+		"back":          Vector3(0.330, 0.512, 0.100),
+		"profile-left":  Vector3(0.330, 0.548, 0.092),
 	},
 }
 
