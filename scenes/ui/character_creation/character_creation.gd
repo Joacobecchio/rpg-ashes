@@ -27,6 +27,11 @@ const STAT_COLORS = {
 	"vit": Color(0.85, 0.78, 0.20),
 }
 
+# ── Escenas ───────────────────────────────────────────────────────────────────
+
+const MAIN_MENU_SCENE: String = "res://scenes/ui/main_menu/main_menu.tscn"
+const NEW_GAME_SCENE:  String = "res://scenes/world/valdrek/valdrek.tscn"
+
 # ── Estado ────────────────────────────────────────────────────────────────────
 
 var race_idx    := 0
@@ -282,10 +287,10 @@ func _refresh() -> void:
 # ── Acciones ──────────────────────────────────────────────────────────────────
 
 func _on_back() -> void:
-	Transition.to_scene("res://scenes/ui/main_menu/main_menu.tscn")
+	Transition.to_scene(MAIN_MENU_SCENE)
 
 func _on_start() -> void:
-	var char_name := _name_input.text.strip_edges()
+	var char_name: String = _name_input.text.strip_edges()
 	if char_name.is_empty():
 		char_name = RACE_NAMES[race_idx]
 	GameManager.set_player_data({
@@ -295,7 +300,19 @@ func _on_start() -> void:
 		"faction":    FACTIONS[faction_idx],
 		"gender":     GENDERS[gender_idx],
 	})
-	Transition.to_scene("res://scenes/world/world_3d/world_3d.tscn")
+	_start_new_run()
+	Transition.to_scene(NEW_GAME_SCENE)
+
+# Punto de no retorno de la partida nueva: recién acá se descarta el estado
+# anterior. Antes de este punto el jugador todavía puede volver al menú sin
+# perder su partida guardada.
+func _start_new_run() -> void:
+	DialogueManager.reset()
+	InventorySystem.reset()
+	SaveSystem.delete_save()
+	# El jugador debe usar los datos recién creados, no un save previo:
+	# se marca el save como ya aplicado para que player.gd no lo lea.
+	GameManager.save_applied = true
 
 # ── Helpers UI ────────────────────────────────────────────────────────────────
 

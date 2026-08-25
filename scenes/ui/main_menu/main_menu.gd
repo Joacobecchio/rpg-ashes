@@ -1,5 +1,11 @@
 extends Control
 
+# ── Escenas ───────────────────────────────────────────────────────────────────
+
+const CHARACTER_CREATION_SCENE: String = "res://scenes/ui/character_creation/character_creation.tscn"
+const CONTINUE_SCENE:           String = "res://scenes/world/valdrek/valdrek.tscn"
+const SETTINGS_SCENE:           String = "res://scenes/ui/settings/settings.tscn"
+
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	_build_ui()
@@ -135,19 +141,20 @@ func _add_btn(parent: Control, tex_path: String, callback: Callable, disabled: b
 		btn.pressed.connect(callback)
 	parent.add_child(btn)
 
+# El estado previo NO se borra acá: la creación de personaje tiene botón de
+# volver, y borrar el save antes de confirmar destruía la partida guardada.
+# El reset ocurre en character_creation._start_new_run().
 func _on_new_game() -> void:
-	DialogueManager.reset()
-	InventorySystem.reset()
-	SaveSystem.delete_save()
-	GameManager.save_applied = false
-	Transition.to_scene("res://scenes/ui/character_creation/character_creation.tscn")
+	Transition.to_scene(CHARACTER_CREATION_SCENE)
 
+# Continuar sí tiene un save que aplicar: se baja la bandera para que
+# player.gd lo lea al entrar a la escena.
 func _on_continue() -> void:
 	GameManager.save_applied = false
-	Transition.to_scene("res://scenes/world/valdrek/valdrek.tscn")
+	Transition.to_scene(CONTINUE_SCENE)
 
 func _on_settings() -> void:
-	Transition.to_scene("res://scenes/ui/settings/settings.tscn")
+	Transition.to_scene(SETTINGS_SCENE)
 
 func _on_quit() -> void:
 	get_tree().quit()
