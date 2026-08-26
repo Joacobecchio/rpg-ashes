@@ -49,6 +49,10 @@ const HEAD_BASE: String = "base"
 #     no ayuda porque el gris viaja con la cabeza. Por detrás, la nuca del cuerpo
 #     lo esconde.
 #
+# PLACE_CHIN_Y asume que las cabezas pasaron por scripts/tools/fix_sprite_edges.py,
+# que les desvanece el borde inferior. Si se reexporta una cabeza sin correr esa
+# herramienta, el filo blanco del recorte vuelve a aparecer sobre la garganta.
+#
 # Verificado componiendo los sprites fuera del motor y mirando el empalme
 # ampliado 3x, en los 4 ángulos por los 2 géneros de human.
 const HEAD_BEHIND_ANGLES: Array[String] = ["back"]
@@ -131,22 +135,22 @@ const PLACE_CHIN_Y:   int = 2
 
 const HEAD_PLACEMENT: Dictionary = {
 	"human_male_head-1": {
-		"front":         Vector3(0.335, 0.503, 0.060),
-		"profile-right": Vector3(0.335, 0.455, 0.070),
-		"back":          Vector3(0.335, 0.501, 0.080),
-		"profile-left":  Vector3(0.335, 0.545, 0.070),
+		"front":         Vector3(0.335, 0.503, 0.075),
+		"profile-right": Vector3(0.335, 0.455, 0.085),
+		"back":          Vector3(0.335, 0.501, 0.095),
+		"profile-left":  Vector3(0.335, 0.545, 0.085),
 	},
 	"human_male_head-2": {
-		"front":         Vector3(0.335, 0.503, 0.062),
-		"profile-right": Vector3(0.335, 0.455, 0.076),
-		"back":          Vector3(0.335, 0.501, 0.090),
-		"profile-left":  Vector3(0.335, 0.545, 0.076),
+		"front":         Vector3(0.335, 0.503, 0.077),
+		"profile-right": Vector3(0.335, 0.455, 0.091),
+		"back":          Vector3(0.335, 0.501, 0.105),
+		"profile-left":  Vector3(0.335, 0.545, 0.091),
 	},
 	"human_female_head-1": {
-		"front":         Vector3(0.330, 0.505, 0.092),
-		"profile-right": Vector3(0.330, 0.460, 0.092),
-		"back":          Vector3(0.330, 0.512, 0.100),
-		"profile-left":  Vector3(0.330, 0.548, 0.092),
+		"front":         Vector3(0.330, 0.505, 0.107),
+		"profile-right": Vector3(0.330, 0.460, 0.107),
+		"back":          Vector3(0.330, 0.512, 0.115),
+		"profile-left":  Vector3(0.330, 0.548, 0.107),
 	},
 }
 
