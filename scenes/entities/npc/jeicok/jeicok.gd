@@ -13,6 +13,7 @@ var _waypoint_idx: int   = 0
 var _wait_timer:   float = 0.0
 var _waiting:      bool  = true
 var hp:            int   = 80
+var _pending_ending_path: String = ""
 
 func _on_ready_npc() -> void:
 	if DialogueManager.get_flag("jeicok_dead"):
@@ -655,6 +656,7 @@ func _continue_to_path_a_blessing(preamble: Array, es: bool) -> void:
 	var full: Array = preamble + (blessing_es if es else blessing_en)
 	DialogueManager.set_flag("jeicok_varek_discussion_done", true)
 	DialogueManager.set_flag("jeicok_quest_state", 2)
+	_pending_ending_path = "A"
 	DialogueManager.show_sequence(full)
 	if not DialogueManager.dialogue_ended.is_connected(_give_blessed_armor):
 		DialogueManager.dialogue_ended.connect(_give_blessed_armor, CONNECT_ONE_SHOT)
@@ -752,6 +754,7 @@ func _continue_to_path_c_blessing(preamble: Array, es: bool) -> void:
 	var full: Array = preamble + (blessing_es if es else blessing_en)
 	DialogueManager.set_flag("jeicok_varek_discussion_done", true)
 	DialogueManager.set_flag("jeicok_quest_state", 2)
+	_pending_ending_path = "C"
 	DialogueManager.show_sequence(full)
 	if not DialogueManager.dialogue_ended.is_connected(_give_blessed_armor):
 		DialogueManager.dialogue_ended.connect(_give_blessed_armor, CONNECT_ONE_SHOT)
@@ -831,6 +834,7 @@ func _continue_to_path_d_blessing(preamble: Array, es: bool) -> void:
 	var full: Array = preamble + (blessing_es if es else blessing_en)
 	DialogueManager.set_flag("jeicok_varek_discussion_done", true)
 	DialogueManager.set_flag("jeicok_quest_state", 2)
+	_pending_ending_path = "D"
 	DialogueManager.show_sequence(full)
 	if not DialogueManager.dialogue_ended.is_connected(_give_blessed_armor):
 		DialogueManager.dialogue_ended.connect(_give_blessed_armor, CONNECT_ONE_SHOT)
@@ -1047,6 +1051,7 @@ func _finish_f1_blessing(preamble: Array, es: bool) -> void:
 	DialogueManager.set_flag("jeicok_armor_recognized", true)
 	DialogueManager.set_flag("jeicok_varek_discussion_done", true)
 	DialogueManager.set_flag("jeicok_quest_state", 2)
+	_pending_ending_path = "F1"
 	DialogueManager.show_sequence(full)
 	if not DialogueManager.dialogue_ended.is_connected(_give_blessed_armor):
 		DialogueManager.dialogue_ended.connect(_give_blessed_armor, CONNECT_ONE_SHOT)
@@ -1207,6 +1212,7 @@ func _f2_no_need(es: bool) -> void:
 	DialogueManager.set_flag("jeicok_varek_discussion_done", true)
 	DialogueManager.set_flag("jeicok_talks", 1)
 	DialogueManager.show_sequence(lines_es if es else lines_en)
+	_connect_f2_ending()
 
 func _f2_varek_reveal(es: bool) -> void:
 	var lines_es: Array = [
@@ -1272,6 +1278,7 @@ func _f2_no_longer_have(es: bool) -> void:
 	DialogueManager.set_flag("varek_death_revealed_to_jeicok", true)
 	DialogueManager.set_flag("jeicok_talks", 1)
 	DialogueManager.show_sequence(lines_es if es else lines_en)
+	_connect_f2_ending()
 
 func _f2_uncertain(es: bool) -> void:
 	DialogueManager.set_flag("varek_status_uncertain", true)
@@ -1434,6 +1441,17 @@ func _give_blessed_armor() -> void:
 	InventorySystem.add_or_drop("quince_armor_blessed", global_position)
 	InventorySystem.add_or_drop("insignia_xv", global_position)
 	InventorySystem.inventory_changed.emit()
+	if not _pending_ending_path.is_empty():
+		var ending_path := _pending_ending_path
+		_pending_ending_path = ""
+		GameManager.trigger_quest_ending(ending_path)
+
+func _connect_f2_ending() -> void:
+	if not DialogueManager.dialogue_ended.is_connected(_trigger_f2_ending):
+		DialogueManager.dialogue_ended.connect(_trigger_f2_ending, CONNECT_ONE_SHOT)
+
+func _trigger_f2_ending() -> void:
+	GameManager.trigger_quest_ending("F2")
 
 # ── VDBM: Varek muerto antes del primer encuentro con Jeicok ─────────────────
 # A — primer encuentro con armadura equipada (Jeicok la ve)
@@ -2054,6 +2072,7 @@ func _vdbm_late_blessing(es: bool) -> void:
 		{"speaker": "JEICOK", "text": "It only proves that, when it mattered, you did not look away."},
 		{"speaker": "JEICOK", "text": "Stop by the House of the XV when you can."},
 	]
+	_pending_ending_path = "F1"
 	DialogueManager.show_sequence(blessing_es if es else blessing_en)
 	if not DialogueManager.dialogue_ended.is_connected(_give_blessed_armor):
 		DialogueManager.dialogue_ended.connect(_give_blessed_armor, CONNECT_ONE_SHOT)
@@ -2077,6 +2096,7 @@ func _vdbm_close_no_blessing(es: bool) -> void:
 		{"speaker": "JEICOK", "text": "But you're still welcome here."},
 	]
 	DialogueManager.show_sequence(lines_es if es else lines_en)
+	_connect_f2_ending()
 
 # Post-quest VDBM (tres rutas: bendición / sin bendición / fallback genérico)
 

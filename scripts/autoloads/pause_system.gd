@@ -14,6 +14,8 @@ func _process(_delta: float) -> void:
 		return
 	if DialogueManager.is_active():
 		return
+	if GameManager.is_ending_open():
+		return
 	if InventorySystem.is_open:
 		InventorySystem.toggle_ui()
 		return

@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://ending001"]
+
+[ext_resource type="Script" path="res://scenes/ui/ending/ending_screen.gd" id="1_ending"]
+
+[node name="EndingScreen" type="CanvasLayer"]
+script = ExtResource("1_ending")

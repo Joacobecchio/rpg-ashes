@@ -35,6 +35,7 @@ var flags: Dictionary = {
 	"knows_jeicok_name":                   false,  # el jugador sabe el nombre de Jeicok
 	"varek_dead_before_meeting_jeicok":    false,  # Varek murió antes del primer encuentro con Jeicok
 	"vdbm_intro_deferred":                 false,  # jugador dijo "Déjalo" sin cerrar la discusión VDBM
+	"demo_ending_shown":                   "",     # ID del cierre de demo mostrado ("A".."F2")
 }
 
 var _box: Node = null
@@ -99,6 +100,7 @@ func reset() -> void:
 		"knows_jeicok_name":                  false,
 		"varek_dead_before_meeting_jeicok":   false,
 		"vdbm_intro_deferred":                false,
+		"demo_ending_shown":                  "",
 	}
 
 func force_close() -> void:

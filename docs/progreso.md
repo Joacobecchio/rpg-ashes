@@ -37,6 +37,24 @@ de M1, el ticket está mal.
 
 ---
 
+## 2026-12-22 — Implementación de bloque B3: Pantalla de cierre de quest (LOA-005)
+
+**Tickets creados/cerrados:** `LOA-005` → `hecho`.
+
+**Cambios implementados:**
+- `scripts/systems/quest_endings.gd`: catálogo de los 7 epílogos (`A`, `B`, `C`, `D`, `E`, `F1`, `F2`) en ES neutro oscuro y EN, respetando la Regla de Oro narrativa, y lógica `should_show()` que evita repetición salvo la escalada `B → E`.
+- `scenes/ui/ending/ending_screen.tscn` + `ending_screen.gd`: overlay `CanvasLayer` (layer 22, `PROCESS_MODE_ALWAYS`) con fade-in secuencial y botones *Seguir explorando* / *Volver al Menú* (ambos guardan partida antes de continuar o volver al menú).
+- `game_manager.gd`, `dialogue_manager.gd`, `pause_system.gd`: flag persistente `demo_ending_shown`, `trigger_quest_ending(path_id, delay)` con respiro de 0.6s post-diálogo y bloqueo de pausa/inventario mientras el cierre está visible.
+- `jeicok.gd` y `varek.gd`: conectados todos los cierres reales (`A`, `B`, `C`, `D`, `E`, `F1`, `F2` incluyendo variantes VDBM).
+
+**QA actualizado:**
+- `TC-03_quest_cenizas.csv`: agregados `TC-Q078`..`TC-Q085`.
+- `TC-06_ui.csv`: agregados `TC-U053`..`TC-U056` (total del plan: **261 casos**).
+
+**Siguiente:** Validar en Godot el recorrido completo hasta cierre de demo, luego `LOA-004` (props/guardias Valdrek) + polish (nombre en HUD, i18n en vivo, bordes `varek_camp`) y B2 (audio mínimo).
+
+---
+
 ## 2026-12-22 — Implementación de bloque B1: LOA-002 (combate) y LOA-003 (muerte/respawn)
 
 **Tickets movidos:** `LOA-002` → `hecho`, `LOA-003` → `hecho`.

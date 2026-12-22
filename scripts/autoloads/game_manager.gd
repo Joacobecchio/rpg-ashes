@@ -1,5 +1,8 @@
 extends Node
 
+const QuestEndings = preload("res://scripts/systems/quest_endings.gd")
+const ENDING_SCREEN_SCENE := "res://scenes/ui/ending/ending_screen.tscn"
+
 signal scene_changed(scene_name: String)
 signal game_paused(is_paused: bool)
 
@@ -17,6 +20,9 @@ var save_applied: bool = false
 
 var _hitstop_active: bool = false
 var _hitstop_cooldown_until_ms: int = 0
+var _ending_ui: Node = null
+var _ending_open: bool = false
+var _ending_pending: bool = false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -65,3 +71,39 @@ func has_runtime_stats() -> bool:
 
 func clear_runtime_stats() -> void:
 	player_stats = {}
+
+func is_ending_open() -> bool:
+	return _ending_open
+
+func trigger_quest_ending(path_id: String, delay: float = 0.6) -> void:
+	var already_shown := String(DialogueManager.get_flag("demo_ending_shown"))
+	if _ending_open or _ending_pending or not QuestEndings.should_show(path_id, already_shown):
+		return
+	_ending_pending = true
+	DialogueManager.set_flag("demo_ending_shown", path_id)
+	var timer := get_tree().create_timer(delay, true, false, true)
+	timer.timeout.connect(_open_quest_ending.bind(path_id), CONNECT_ONE_SHOT)
+
+func _open_quest_ending(path_id: String) -> void:
+	_ending_pending = false
+	if get_tree().get_nodes_in_group("player").is_empty():
+		return
+	if InventorySystem.is_open:
+		InventorySystem.toggle_ui()
+	if PauseSystem.is_open:
+		PauseSystem.toggle()
+	if _ending_ui == null:
+		var packed = load(ENDING_SCREEN_SCENE)
+		if packed == null:
+			return
+		_ending_ui = packed.instantiate()
+		get_tree().root.add_child(_ending_ui)
+	_ending_open = true
+	get_tree().paused = true
+	current_state = GameState.CUTSCENE
+	_ending_ui.show_ending(path_id)
+
+func close_quest_ending() -> void:
+	_ending_open = false
+	get_tree().paused = false
+	current_state = GameState.PLAYING

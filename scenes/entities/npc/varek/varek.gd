@@ -1867,6 +1867,7 @@ func _give_tainted_armor() -> void:
 	InventorySystem.add_or_drop("quince_armor_tainted", global_position)
 	_state = State.PASSIVE
 	_prompt.visible = false
+	GameManager.trigger_quest_ending("B")
 
 # ── PATH E: antes del combate — cobró y ahora ataca a Varek ──────────────────
 
@@ -2011,6 +2012,8 @@ func _after_death_dialogue() -> void:
 	var player := _get_player()
 	if player:
 		SaveSystem.save(player)
+	if DialogueManager.get_flag("jeicok_dead"):
+		GameManager.trigger_quest_ending("E", 0.7)
 	var tween := create_tween()
 	tween.tween_property(self, "modulate", Color(1.0, 1.0, 1.0, 0.0), 0.5)
 	tween.tween_callback(queue_free)

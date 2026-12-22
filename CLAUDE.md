@@ -20,8 +20,7 @@ No reabrirlas — ver `docs/decisiones/`.
 
 **Mundo:** Eryndor — 7 regiones, The Ashfall como evento lore central.
 **Zona activa:** Valdrek (ciudad hub). Zona Varek (norte).
-**Quest principal activa:** "Las Cenizas que Quedan" — diálogo y ramas ✅ COMPLETOS
-(A/B/C/D/E/F1/F2) y alcanzable jugando (`LOA-001` hecho en `efc13d7` + persistencia entre zonas arreglada). Falta pantalla de cierre (B3) y pasada de QA en Godot.
+**Quest principal activa:** "Las Cenizas que Quedan" — diálogo, 7 ramas (A/B/C/D/E/F1/F2), mundo ensamblado (`LOA-001`), combate B1 (`LOA-002`/`LOA-003`) y pantalla de cierre B3 (`LOA-005`) ✅ COMPLETOS en código. Falta pasada de QA en Godot, ambientación (`LOA-004`) y audio mínimo (B2).
 
 ---
 
@@ -174,7 +173,6 @@ Si se pide código para algo en la lista sin spec previa:
 
 - **Valdrek sin ambientación instanciada (P2).** `valdrek_props.gd` y `valdrek_guard.gd` no están instanciados todavía (`LOA-004`). `varek_camp.tscn` usa fondo `ColorRect` sin paredes de mapa.
 - **Audio:** ausente (B2).
-- **Cierre de quest:** los 7 paths resuelven en diálogo pero no hay pantalla de final (B3).
 - **UI persistente e i18n en vivo:** cambiar ES↔EN en Ajustes no actualiza `PauseMenu`, `InventoryUI`, `DialogueBox` ni `Settings` hasta reiniciar; `hud.gd` muestra la clase en vez del nombre.
 - Player sin skills, sin equipamiento visual ni level-up UI (fuera de M1).
 - Solo Valdrek + Varek Camp — 6 regiones sin implementar.
@@ -191,14 +189,14 @@ Si se pide código para algo en la lista sin spec previa:
 |---------|---------|-------|
 | TC-01_dialogo.csv | DialogueManager, dialogue_box, choices | 14 |
 | TC-02_inventario.csv | InventorySystem, items, bendición | 13 |
-| TC-03_quest_cenizas.csv | Quest completa — todos los paths | 77 |
+| TC-03_quest_cenizas.csv | Quest completa — todos los paths | 85 |
 | TC-04_npcs.csv | Jeicok, Varek, Hollow Guards | 33 |
 | TC-05_player.csv | Movimiento, combate, stats | 28 |
-| TC-06_ui.csv | HUD, menús, pausa, char creation | 52 |
+| TC-06_ui.csv | HUD, menús, pausa, char creation, ending | 56 |
 | TC-07_save_load.csv | SaveSystem — guardar/cargar | 19 |
 | TC-08_i18n.csv | Cambio de idioma, tono narrativo | 13 |
 
-**Total:** 249 casos. (168 sincronizados a Notion; los nuevos quedan pendientes de sync.)
+**Total:** 261 casos. (168 sincronizados a Notion; los nuevos quedan pendientes de sync.)
 
 **Convención de IDs:**
 `TC-D` (Diálogo) | `TC-I` (Inventario) | `TC-Q` (Quest) | `TC-N` (NPCs) | `TC-P` (Player) | `TC-U` (UI) | `TC-S` (Save) | `TC-L` (i18n)
