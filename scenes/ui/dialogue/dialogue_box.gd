@@ -23,6 +23,7 @@ var _typing_timer: float    = 0.0
 func _ready() -> void:
 	layer = 20
 	_build_ui()
+	I18nManager.language_changed.connect(_update_hint_text)
 	hide()
 
 func _build_ui() -> void:
@@ -101,7 +102,7 @@ func _build_ui() -> void:
 	vbox.add_child(_hint_label)
 	_update_hint_text()
 
-func _update_hint_text() -> void:
+func _update_hint_text(_lang: String = "") -> void:
 	if not _hint_label:
 		return
 	var es: bool = I18nManager.get_language() == "es"

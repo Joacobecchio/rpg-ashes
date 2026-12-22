@@ -7,8 +7,13 @@ const RESOLUTIONS = [
 	{"label": "2560 × 1440", "size": Vector2i(2560, 1440)},
 ]
 
-var _res_btns:  Array = []
-var _lang_btns: Dictionary = {}
+var _res_btns:   Array = []
+var _lang_btns:  Dictionary = {}
+var _title_lbl:  Label
+var _res_lbl:    Label
+var _fs_btn:     Button
+var _lang_lbl:   Label
+var _back_btn:   Button
 
 func _es() -> bool:
 	return I18nManager.get_language() == "es"
@@ -51,22 +56,23 @@ func _build_ui() -> void:
 	add_child(border)
 
 	# Título
-	var title := Label.new()
-	title.text = "AJUSTES" if _es() else "SETTINGS"
-	title.add_theme_font_size_override("font_size", 38)
-	title.add_theme_color_override("font_color", Color(0.95, 0.80, 0.45))
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.size     = Vector2(pw, 60)
-	title.position = Vector2(px, py + 20)
-	add_child(title)
+	_title_lbl = Label.new()
+	_title_lbl.text = "AJUSTES" if _es() else "SETTINGS"
+	_title_lbl.add_theme_font_size_override("font_size", 38)
+	_title_lbl.add_theme_color_override("font_color", Color(0.95, 0.80, 0.45))
+	_title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_title_lbl.size     = Vector2(pw, 60)
+	_title_lbl.position = Vector2(px, py + 20)
+	add_child(_title_lbl)
 
 	var pad: float = 48.0  # left padding inside panel
 
 	# ── Resolución ────────────────────────────────────────────────────────────
 
-	add_child(_make_section_label(
+	_res_lbl = _make_section_label(
 		"RESOLUCIÓN" if _es() else "RESOLUTION",
-		Vector2(px + pad, py + 96)))
+		Vector2(px + pad, py + 96))
+	add_child(_res_lbl)
 
 	var res_y:    float = py + 124
 	var btn_w:    float = 130.0
@@ -82,11 +88,11 @@ func _build_ui() -> void:
 		add_child(btn)
 
 	# Pantalla completa — fila propia debajo de las resoluciones
-	var fs_btn := _make_option_btn(
+	_fs_btn = _make_option_btn(
 		"PANTALLA COMPLETA" if _es() else "FULLSCREEN",
 		Vector2(px + pad, res_y + 52), Vector2(210, 38))
-	fs_btn.pressed.connect(_on_fullscreen)
-	add_child(fs_btn)
+	_fs_btn.pressed.connect(_on_fullscreen)
+	add_child(_fs_btn)
 
 	# Highlight resolución activa
 	var cur_size := DisplayServer.window_get_size()
@@ -97,9 +103,10 @@ func _build_ui() -> void:
 
 	# ── Idioma ────────────────────────────────────────────────────────────────
 
-	add_child(_make_section_label(
+	_lang_lbl = _make_section_label(
 		"IDIOMA" if _es() else "LANGUAGE",
-		Vector2(px + pad, py + 238)))
+		Vector2(px + pad, py + 238))
+	add_child(_lang_lbl)
 
 	var lang_y: float = py + 266
 	var langs := [["es", "Español"], ["en", "English"]]
@@ -129,12 +136,12 @@ func _build_ui() -> void:
 
 	# ── Volver ────────────────────────────────────────────────────────────────
 
-	var back_btn := _make_option_btn(
+	_back_btn = _make_option_btn(
 		"◄  VOLVER" if _es() else "◄  BACK",
 		Vector2(px + pad, py + 358), Vector2(160, 44))
-	back_btn.modulate = Color(1.0, 0.85, 0.6)
-	back_btn.pressed.connect(_on_back)
-	add_child(back_btn)
+	_back_btn.modulate = Color(1.0, 0.85, 0.6)
+	_back_btn.pressed.connect(_on_back)
+	add_child(_back_btn)
 
 # ── Handlers ──────────────────────────────────────────────────────────────────
 
@@ -158,6 +165,15 @@ func _on_language(lang: String) -> void:
 	I18nManager.set_language(lang)
 	for code in _lang_btns:
 		_lang_btns[code].modulate = Color(1.3, 1.1, 0.7) if code == lang else Color.WHITE
+	_refresh_texts()
+
+func _refresh_texts() -> void:
+	var es := _es()
+	_title_lbl.text = "AJUSTES" if es else "SETTINGS"
+	_res_lbl.text   = "RESOLUCIÓN" if es else "RESOLUTION"
+	_fs_btn.text    = "PANTALLA COMPLETA" if es else "FULLSCREEN"
+	_lang_lbl.text  = "IDIOMA" if es else "LANGUAGE"
+	_back_btn.text  = "◄  VOLVER" if es else "◄  BACK"
 
 func _on_back() -> void:
 	Transition.to_scene("res://scenes/ui/main_menu/main_menu.tscn")

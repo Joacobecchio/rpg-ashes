@@ -20,7 +20,7 @@ No reabrirlas — ver `docs/decisiones/`.
 
 **Mundo:** Eryndor — 7 regiones, The Ashfall como evento lore central.
 **Zona activa:** Valdrek (ciudad hub). Zona Varek (norte).
-**Quest principal activa:** "Las Cenizas que Quedan" — diálogo, 7 ramas (A/B/C/D/E/F1/F2), mundo ensamblado (`LOA-001`), combate B1 (`LOA-002`/`LOA-003`) y pantalla de cierre B3 (`LOA-005`) ✅ COMPLETOS en código. Falta pasada de QA en Godot, ambientación (`LOA-004`) y audio mínimo (B2).
+**Quest principal activa:** "Las Cenizas que Quedan" — diálogo, 7 ramas (A/B/C/D/E/F1/F2), mundo ensamblado y ambientado (`LOA-001`, `LOA-004`), combate B1 (`LOA-002`/`LOA-003`) y pantalla de cierre B3 (`LOA-005`) ✅ COMPLETOS en código. Falta audio mínimo (B2) y pasada de QA en Godot (B5).
 
 ---
 
@@ -171,9 +171,9 @@ Si se pide código para algo en la lista sin spec previa:
 
 ### Gaps conocidos
 
-- **Valdrek sin ambientación instanciada (P2).** `valdrek_props.gd` y `valdrek_guard.gd` no están instanciados todavía (`LOA-004`). `varek_camp.tscn` usa fondo `ColorRect` sin paredes de mapa.
-- **Audio:** ausente (B2).
-- **UI persistente e i18n en vivo:** cambiar ES↔EN en Ajustes no actualiza `PauseMenu`, `InventoryUI`, `DialogueBox` ni `Settings` hasta reiniciar; `hud.gd` muestra la clase en vez del nombre.
+- **Audio:** ausente (B2 — último bloque funcional pendiente de M1).
+- **Cargar partida (B4):** el botón *Continuar* funciona y respeta la escena guardada, pero no hay pantalla dedicada de slots/confirmación.
+- **Colisión de edificios de Valdrek:** los edificios de `valdrek_props.gd` son decorativos (sin `CollisionShape2D` propio; riesgo aceptado para M1 en `LOA-004`).
 - Player sin skills, sin equipamiento visual ni level-up UI (fuera de M1).
 - Solo Valdrek + Varek Camp — 6 regiones sin implementar.
 
@@ -190,13 +190,13 @@ Si se pide código para algo en la lista sin spec previa:
 | TC-01_dialogo.csv | DialogueManager, dialogue_box, choices | 14 |
 | TC-02_inventario.csv | InventorySystem, items, bendición | 13 |
 | TC-03_quest_cenizas.csv | Quest completa — todos los paths | 85 |
-| TC-04_npcs.csv | Jeicok, Varek, Hollow Guards | 33 |
+| TC-04_npcs.csv | Jeicok, Varek, Hollow Guards, Valdrek | 37 |
 | TC-05_player.csv | Movimiento, combate, stats | 28 |
-| TC-06_ui.csv | HUD, menús, pausa, char creation, ending | 56 |
+| TC-06_ui.csv | HUD, menús, pausa, char creation, ending | 58 |
 | TC-07_save_load.csv | SaveSystem — guardar/cargar | 19 |
-| TC-08_i18n.csv | Cambio de idioma, tono narrativo | 13 |
+| TC-08_i18n.csv | Cambio de idioma, tono narrativo | 16 |
 
-**Total:** 261 casos. (168 sincronizados a Notion; los nuevos quedan pendientes de sync.)
+**Total:** 270 casos. (168 sincronizados a Notion; los nuevos quedan pendientes de sync.)
 
 **Convención de IDs:**
 `TC-D` (Diálogo) | `TC-I` (Inventario) | `TC-Q` (Quest) | `TC-N` (NPCs) | `TC-P` (Player) | `TC-U` (UI) | `TC-S` (Save) | `TC-L` (i18n)

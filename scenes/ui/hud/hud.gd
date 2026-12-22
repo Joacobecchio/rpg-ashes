@@ -178,7 +178,8 @@ func connect_to_player(player: Node) -> void:
 	_on_health_changed(s.get("hp", 100),      s.get("max_hp", 100))
 	_on_mp_changed(    s.get("mp", 100),      s.get("max_mp", 100))
 	_on_xp_changed(    s.get("xp", 0),        s.get("xp_to_next", 65))
-	name_label.text  = s.get("char_class", "warrior").capitalize()
+	var char_name: String = String(s.get("name", "")).strip_edges()
+	name_label.text  = char_name if not char_name.is_empty() else String(s.get("char_class", "warrior")).capitalize()
 	level_label.text = "Lv. " + str(s.get("level", 1))
 
 # ── Callbacks ────────────────────────────────────────────────────────────────

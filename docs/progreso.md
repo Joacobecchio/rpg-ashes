@@ -37,6 +37,27 @@ de M1, el ticket está mal.
 
 ---
 
+## 2026-12-22 — Ambientación Valdrek (LOA-004), límites de Varek Camp y polish UI/i18n
+
+**Tickets cerrados:** `LOA-004` → `hecho`.
+
+**Cambios implementados:**
+- **LOA-004 (`scenes/world/valdrek/valdrek.tscn`):** instanciados `ValdrekProps` en `(0, 0)` (8 edificios, 3 focos de humo, 6 NPCs estáticos) y dos guardias (`GuardQuince` en `(1135, 5350)` y `GuardNorth` en `(1160, 5010)`) con diálogos bilingües ES/EN fuera del radio de interacción de Jeicok y `NorthGate`.
+- **Límites en `varek_camp.gd`:** agregadas paredes `StaticBody2D` perimetrales (`y >= 134`, `0..1280`, `0..720`) y límites de `Camera2D` para contener movimiento y knockback dentro del campamento.
+- **Polish UI e i18n en vivo:**
+  - `hud.gd`: muestra `stats["name"]` cuando está definido (fallback a la clase).
+  - `intro.gd`: texto bilingüe según `I18nManager` y guarda `_transitioning` contra doble transición.
+  - `settings.gd`, `pause_menu.gd`, `inventory_ui.gd`, `dialogue_box.gd`: actualización inmediata al cambiar de idioma (`I18nManager.language_changed`).
+
+**QA actualizado:**
+- `TC-04_npcs.csv`: agregados `TC-N034`..`TC-N037`.
+- `TC-06_ui.csv`: agregados `TC-U057`..`TC-U058`.
+- `TC-08_i18n.csv`: agregados `TC-L014`..`TC-L016` (total del plan: **270 casos**).
+
+**Siguiente:** Bloque B2 (audio mínimo: pista ambiente + ~8 SFX) y pasada de QA en Godot de los 7 caminos (B5) para cerrar M1.
+
+---
+
 ## 2026-12-22 — Implementación de bloque B3: Pantalla de cierre de quest (LOA-005)
 
 **Tickets creados/cerrados:** `LOA-005` → `hecho`.

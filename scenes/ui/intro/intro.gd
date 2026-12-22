@@ -1,5 +1,7 @@
 extends Control
 
+var _transitioning: bool = false
+
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	_build_ui()
@@ -24,7 +26,8 @@ func _build_ui() -> void:
 	add_child(logo)
 
 	var lbl := Label.new()
-	lbl.text = "— Presiona cualquier botón para continuar —"
+	var es: bool = I18nManager.get_language() == "es"
+	lbl.text = "— Presiona cualquier botón para continuar —" if es else "— Press any button to continue —"
 	lbl.add_theme_font_size_override("font_size", 19)
 	lbl.add_theme_color_override("font_color", Color(0.90, 0.82, 0.55))
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -70,5 +73,8 @@ func _animate_flake(flake: ColorRect, first: bool = false) -> void:
 	)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _transitioning:
+		return
 	if event.is_pressed() and not event.is_echo():
+		_transitioning = true
 		Transition.to_scene("res://scenes/ui/main_menu/main_menu.tscn")

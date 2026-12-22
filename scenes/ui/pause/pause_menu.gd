@@ -10,11 +10,15 @@ const TEXT_COLOR   := Color(0.95, 0.88, 0.65)
 const PANEL_W := 360
 const PANEL_H := 290
 
+var _title_lbl: Label
+var _btns:      Array[Button] = []
+
 func _ready() -> void:
 	layer        = 18
 	visible      = false
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build()
+	I18nManager.language_changed.connect(_refresh_texts)
 
 func _build() -> void:
 	var overlay := ColorRect.new()
@@ -31,14 +35,14 @@ func _build() -> void:
 	var es: bool = I18nManager.get_language() == "es"
 
 	# Title
-	var title := Label.new()
-	title.text                = "PAUSA" if es else "PAUSE"
-	title.size                = Vector2(PANEL_W, 36)
-	title.position            = Vector2(0, 24)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 22)
-	title.add_theme_color_override("font_color", TEXT_COLOR)
-	panel.add_child(title)
+	_title_lbl = Label.new()
+	_title_lbl.text                 = "PAUSA" if es else "PAUSE"
+	_title_lbl.size                 = Vector2(PANEL_W, 36)
+	_title_lbl.position             = Vector2(0, 24)
+	_title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_title_lbl.add_theme_font_size_override("font_size", 22)
+	_title_lbl.add_theme_color_override("font_color", TEXT_COLOR)
+	panel.add_child(_title_lbl)
 
 	# Divider
 	var div := ColorRect.new()
@@ -56,7 +60,16 @@ func _build() -> void:
 	for i in range(btns.size()):
 		var label: String   = btns[i][0] if es else btns[i][1]
 		var cb:    Callable = btns[i][2]
-		_add_btn(panel, label, Vector2((PANEL_W - 250) / 2.0, 90 + i * 64), cb)
+		_btns.append(_add_btn(panel, label, Vector2((PANEL_W - 250) / 2.0, 90 + i * 64), cb))
+
+func _refresh_texts(_lang: String = "") -> void:
+	var es: bool = I18nManager.get_language() == "es"
+	if _title_lbl:
+		_title_lbl.text = "PAUSA" if es else "PAUSE"
+	var labels_es := ["Reanudar", "Volver al Menú", "Salir del Juego"]
+	var labels_en := ["Resume", "Back to Menu", "Quit Game"]
+	for i in range(_btns.size()):
+		_btns[i].text = labels_es[i] if es else labels_en[i]
 
 # ── Callbacks ─────────────────────────────────────────────────────────────────
 
@@ -78,7 +91,7 @@ func _on_quit() -> void:
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
-func _add_btn(parent: Control, text: String, pos: Vector2, cb: Callable) -> void:
+func _add_btn(parent: Control, text: String, pos: Vector2, cb: Callable) -> Button:
 	var btn := Button.new()
 	btn.text     = text
 	btn.size     = Vector2(250, 48)
@@ -92,6 +105,7 @@ func _add_btn(parent: Control, text: String, pos: Vector2, cb: Callable) -> void
 	btn.add_theme_stylebox_override("focus",   StyleBoxEmpty.new())
 	btn.pressed.connect(cb)
 	parent.add_child(btn)
+	return btn
 
 func _make_style(bg: Color, border: Color) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()

@@ -1,7 +1,7 @@
 ---
 id: LOA-004
 titulo: Instanciar props y guardias de Valdrek
-estado: backlog
+estado: hecho
 prioridad: P2
 estimacion: S
 area: contenido
@@ -111,3 +111,11 @@ tiempo de escribir algo específico).
 | TC-N-36 | Partida nueva, jugador entra a Valdrek | Observar la escena | Se ven edificios, humo animado y NPCs decorativos en las calles |
 | TC-N-37 | Jugador en Valdrek | Caminar hasta el guardia, esperar `[ F ]`, presionar `F` | Se muestra la línea de diálogo del guardia sin error en consola |
 | TC-N-38 | Jugador en Valdrek con props instanciados | Caminar de spawn a Jeicok y de Jeicok a `NorthGate` | El recorrido no queda bloqueado ni visualmente confuso por ningún prop |
+
+## Cierre
+
+- Implementado en `scenes/world/valdrek/valdrek.tscn`:
+  - `ValdrekProps` (`valdrek_props.gd`) instanciado en `(0, 0)` (8 edificios, 3 focos de humo, 6 NPCs estáticos).
+  - Dos instancias de `valdrek_guard.gd`: `GuardQuince` en `(1135, 5350)` (junto a la Casa del XV) y `GuardNorth` en `(1160, 5010)` (camino norte, fuera del radio de 70px de `NorthGate`), ambos con dos líneas bilingües ES/EN en tono neutro oscuro.
+- Adicionalmente, `varek_camp.gd` suma paredes de límite (`StaticBody2D`) y límites de cámara (`0..1280`, `0..720`) para evitar salir del campamento en combate/knockback.
+- Casos de QA agregados en `qa/TC-04_npcs.csv` (`TC-N034`..`TC-N037`). Pendiente validación in-engine en Godot.

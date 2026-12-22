@@ -13,15 +13,20 @@ const BONUS_COLOR  := Color(0.55, 0.85, 0.45)
 const PANEL_W := 560
 const PANEL_H := 380
 
-var _eq_slots:  Array = []
-var _bag_slots: Array = []
-var _desc_lbl:  Label
+var _eq_slots:   Array = []
+var _bag_slots:  Array = []
+var _desc_lbl:   Label
+var _title_lbl:  Label
+var _hint_lbl:   Label
+var _eq_header:  Label
+var _bag_header: Label
 
 func _ready() -> void:
 	layer   = 15
 	visible = false
 	_build()
 	InventorySystem.inventory_changed.connect(_refresh)
+	I18nManager.language_changed.connect(_refresh_texts)
 
 # ── Build ─────────────────────────────────────────────────────────────────────
 
@@ -40,16 +45,17 @@ func _build() -> void:
 	var es := I18nManager.get_language() == "es"
 
 	# Title
-	var title := _lbl("INVENTARIO" if es else "INVENTORY", Vector2(20, 12), 16, TEXT_COLOR)
-	panel.add_child(title)
-	var hint := _lbl("[ I ] cerrar" if es else "[ I ] close", Vector2(PANEL_W - 112, 14), 11, DIM_COLOR)
-	panel.add_child(hint)
+	_title_lbl = _lbl("INVENTARIO" if es else "INVENTORY", Vector2(20, 12), 16, TEXT_COLOR)
+	panel.add_child(_title_lbl)
+	_hint_lbl = _lbl("[ I ] cerrar" if es else "[ I ] close", Vector2(PANEL_W - 112, 14), 11, DIM_COLOR)
+	panel.add_child(_hint_lbl)
 
 	# Top divider
 	panel.add_child(_hline(Vector2(10, 40), PANEL_W - 20))
 
 	# ── Left: equipment ───────────────────────────────────────────────────────
-	panel.add_child(_lbl("EQUIPADO" if es else "EQUIPPED", Vector2(15, 50), 10, DIM_COLOR))
+	_eq_header = _lbl("EQUIPADO" if es else "EQUIPPED", Vector2(15, 50), 10, DIM_COLOR)
+	panel.add_child(_eq_header)
 
 	var slot_keys  := ["weapon", "chest", "accessory"]
 	var labels_es  := ["Arma", "Pecho", "Accesorio"]
@@ -64,7 +70,8 @@ func _build() -> void:
 	panel.add_child(_vline(Vector2(205, 44), PANEL_H - 55))
 
 	# ── Right: bag ────────────────────────────────────────────────────────────
-	panel.add_child(_lbl("MOCHILA" if es else "BAG", Vector2(215, 50), 10, DIM_COLOR))
+	_bag_header = _lbl("MOCHILA" if es else "BAG", Vector2(215, 50), 10, DIM_COLOR)
+	panel.add_child(_bag_header)
 
 	var cols   := 3
 	var slot_w := 108
@@ -112,7 +119,7 @@ func _build_equip_slot(parent: Control, pos: Vector2, slot_key: String, label_te
 	btn.mouse_exited.connect(_on_hover_exit.bind(bg, SLOT_EMPTY))
 	parent.add_child(btn)
 
-	return { "bg": bg, "name_lbl": name_lbl, "bonus_lbl": bonus_lbl, "slot_key": slot_key }
+	return { "bg": bg, "type_lbl": type_lbl, "name_lbl": name_lbl, "bonus_lbl": bonus_lbl, "slot_key": slot_key }
 
 func _build_bag_slot(parent: Control, pos: Vector2, sz: Vector2, idx: int) -> Dictionary:
 	var bg  := ColorRect.new()
@@ -139,6 +146,21 @@ func _build_bag_slot(parent: Control, pos: Vector2, sz: Vector2, idx: int) -> Di
 	return { "bg": bg, "name_lbl": name_lbl, "type_lbl": type_lbl }
 
 # ── Refresh ───────────────────────────────────────────────────────────────────
+
+func _refresh_texts(_lang: String = "") -> void:
+	var es := I18nManager.get_language() == "es"
+	if _title_lbl:  _title_lbl.text  = "INVENTARIO" if es else "INVENTORY"
+	if _hint_lbl:   _hint_lbl.text   = "[ I ] cerrar" if es else "[ I ] close"
+	if _eq_header:  _eq_header.text  = "EQUIPADO" if es else "EQUIPPED"
+	if _bag_header: _bag_header.text = "MOCHILA" if es else "BAG"
+	var labels_es := ["ARMA", "PECHO", "ACCESORIO"]
+	var labels_en := ["WEAPON", "CHEST", "ACCESSORY"]
+	for i in range(_eq_slots.size()):
+		var type_lbl: Label = _eq_slots[i]["type_lbl"]
+		type_lbl.text = labels_es[i] if es else labels_en[i]
+	if _desc_lbl:
+		_desc_lbl.text = ""
+	_refresh()
 
 func _refresh() -> void:
 	if not is_inside_tree():

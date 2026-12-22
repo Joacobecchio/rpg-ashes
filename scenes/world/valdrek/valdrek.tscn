@@ -5,12 +5,18 @@
 [ext_resource type="Script"      path="res://scenes/world/map_loader.gd"                                         id="4_maploader"]
 [ext_resource type="PackedScene" uid="uid://jeicok001" path="res://scenes/entities/npc/jeicok/jeicok.tscn"       id="5_jeicok"]
 [ext_resource type="PackedScene" uid="uid://ngate001"  path="res://scenes/world/valdrek/north_gate.tscn"         id="6_ngate"]
+[ext_resource type="Script"      path="res://scenes/world/valdrek/valdrek_props.gd"                              id="7_props"]
+[ext_resource type="Script"      path="res://scenes/world/valdrek/valdrek_guard.gd"                              id="8_guard"]
 
 [node name="Valdrek" type="Node2D"]
 
 [node name="MapLoader" type="Node2D" parent="."]
 script = ExtResource("4_maploader")
 tmj_path = "res://assets/data/maps/valdrek_demo.tmj"
+
+; Ambientacion de Valdrek: 8 edificios, 3 focos de humo y 6 NPCs estaticos (LOA-004).
+[node name="ValdrekProps" type="Node2D" parent="."]
+script = ExtResource("7_props")
 
 ; Spawn en la plaza sur (tile 40,182). Calibrado contra los WAYPOINTS de Jeicok
 ; (jeicok.gd:5-11): a >=96 px del mas cercano —para no aparecer dentro de su radio
@@ -25,6 +31,25 @@ z_index = 1
 [node name="Jeicok" parent="." instance=ExtResource("5_jeicok")]
 position = Vector2(1280, 5600)
 z_index = 1
+
+; Guardias de Valdrek (LOA-004): fuera del radio de Jeicok, skill_master y NorthGate.
+[node name="GuardQuince" type="Node2D" parent="."]
+position = Vector2(1135, 5350)
+z_index = 1
+script = ExtResource("8_guard")
+line1_es = "La Casa del XV sigue en pie. No hagas ruido innecesario."
+line1_en = "The House of the XV still stands. Keep your voice down."
+line2_es = "Si buscas respuestas, habla con el anciano de la plaza."
+line2_en = "If you're looking for answers, speak to the old man in the square."
+
+[node name="GuardNorth" type="Node2D" parent="."]
+position = Vector2(1160, 5010)
+z_index = 1
+script = ExtResource("8_guard")
+line1_es = "El camino al norte no es seguro. Nadie sube sin un motivo."
+line1_en = "The northern road is not safe. No one goes up without a reason."
+line2_es = "Más allá de la puerta solo queda ceniza y gente que no quiere ser encontrada."
+line2_en = "Beyond the gate there is only ash and people who do not want to be found."
 
 ; Salida norte: camino central (x 1040-1520 segun valdrek_props.gd), al norte de
 ; la Casa del Quince (y 5080). Fuera de la huella de todo edificio previsto.

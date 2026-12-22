@@ -7,11 +7,46 @@ var _exit_prompt:   Label = null
 var _exit_near:     bool  = false
 
 const EXIT_POS := Vector2(430, 620)
+const CAMP_W   := 1280.0
+const CAMP_H   := 720.0
+const TOP_WALL_Y := 134.0
 
 func _ready() -> void:
 	_build_background()
+	_build_boundary_walls()
 	_build_exit_marker()
+	call_deferred("_apply_camera_limits")
 	_exit_active = true
+
+func _build_boundary_walls() -> void:
+	var t := 32.0
+	var walls := [
+		[Vector2(CAMP_W * 0.5, TOP_WALL_Y - t * 0.5), Vector2(CAMP_W + t * 2.0, t)],
+		[Vector2(CAMP_W * 0.5, CAMP_H + t * 0.5),     Vector2(CAMP_W + t * 2.0, t)],
+		[Vector2(-t * 0.5,     CAMP_H * 0.5),         Vector2(t, CAMP_H)],
+		[Vector2(CAMP_W + t * 0.5, CAMP_H * 0.5),     Vector2(t, CAMP_H)],
+	]
+	for data in walls:
+		var body  := StaticBody2D.new()
+		body.position = data[0]
+		var shape := CollisionShape2D.new()
+		var rect  := RectangleShape2D.new()
+		rect.size = data[1]
+		shape.shape = rect
+		body.add_child(shape)
+		add_child(body)
+
+func _apply_camera_limits() -> void:
+	var players := get_tree().get_nodes_in_group("player")
+	if players.is_empty():
+		return
+	var cam := players[0].get_node_or_null("Camera2D")
+	if not cam:
+		return
+	cam.limit_left   = 0
+	cam.limit_top    = 0
+	cam.limit_right  = int(CAMP_W)
+	cam.limit_bottom = int(CAMP_H)
 
 func _build_background() -> void:
 	var bg          := ColorRect.new()
