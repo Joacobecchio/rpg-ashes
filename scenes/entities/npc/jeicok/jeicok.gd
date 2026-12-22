@@ -83,6 +83,7 @@ func take_damage(amount: int, _is_crit: bool = false, _knockback_dir: Vector2 = 
 	if hp <= 0:
 		return
 	hp = maxi(0, hp - amount)
+	AudioManager.play_sfx("crit" if _is_crit else "hit")
 	GameManager.trigger_hitstop()
 	if hp == 0:
 		_on_betrayal_death()

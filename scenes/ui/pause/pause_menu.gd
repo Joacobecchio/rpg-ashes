@@ -103,7 +103,10 @@ func _add_btn(parent: Control, text: String, pos: Vector2, cb: Callable) -> Butt
 	btn.add_theme_stylebox_override("hover",   _make_style(BTN_HOVER,  BORDER_HOV))
 	btn.add_theme_stylebox_override("pressed", _make_style(BTN_HOVER,  BORDER_HOV))
 	btn.add_theme_stylebox_override("focus",   StyleBoxEmpty.new())
-	btn.pressed.connect(cb)
+	btn.pressed.connect(func():
+		AudioManager.play_sfx("ui_click", 0.03)
+		cb.call()
+	)
 	parent.add_child(btn)
 	return btn
 

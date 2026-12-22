@@ -13,6 +13,8 @@ var _title_lbl:  Label
 var _res_lbl:    Label
 var _fs_btn:     Button
 var _lang_lbl:   Label
+var _audio_lbl:  Label
+var _audio_btn:  Button
 var _back_btn:   Button
 
 func _es() -> bool:
@@ -126,11 +128,24 @@ func _build_ui() -> void:
 	if _lang_btns.has(cur_lang):
 		_lang_btns[cur_lang].modulate = Color(1.3, 1.1, 0.7)
 
+	# ── Audio ─────────────────────────────────────────────────────────────────
+
+	_audio_lbl = _make_section_label(
+		"SONIDO" if _es() else "AUDIO",
+		Vector2(px + pad, py + 324))
+	add_child(_audio_lbl)
+
+	_audio_btn = _make_option_btn(
+		_audio_btn_text(),
+		Vector2(px + pad, py + 352), Vector2(210, 38))
+	_audio_btn.pressed.connect(_on_toggle_audio)
+	add_child(_audio_btn)
+
 	# ── Separador ─────────────────────────────────────────────────────────────
 
 	var sep := ColorRect.new()
 	sep.size     = Vector2(pw - pad * 2, 1)
-	sep.position = Vector2(px + pad, py + 338)
+	sep.position = Vector2(px + pad, py + 414)
 	sep.color    = Color(0.45, 0.28, 0.10, 0.6)
 	add_child(sep)
 
@@ -138,7 +153,7 @@ func _build_ui() -> void:
 
 	_back_btn = _make_option_btn(
 		"◄  VOLVER" if _es() else "◄  BACK",
-		Vector2(px + pad, py + 358), Vector2(160, 44))
+		Vector2(px + pad, py + 434), Vector2(160, 44))
 	_back_btn.modulate = Color(1.0, 0.85, 0.6)
 	_back_btn.pressed.connect(_on_back)
 	add_child(_back_btn)
@@ -162,10 +177,23 @@ func _on_fullscreen() -> void:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 
 func _on_language(lang: String) -> void:
+	AudioManager.play_sfx("ui_click", 0.03)
 	I18nManager.set_language(lang)
 	for code in _lang_btns:
 		_lang_btns[code].modulate = Color(1.3, 1.1, 0.7) if code == lang else Color.WHITE
 	_refresh_texts()
+
+func _on_toggle_audio() -> void:
+	AudioManager.toggle_mute()
+	if not AudioManager.is_muted():
+		AudioManager.play_sfx("ui_click", 0.03)
+	_audio_btn.text = _audio_btn_text()
+
+func _audio_btn_text() -> String:
+	var muted := AudioManager.is_muted()
+	if _es():
+		return "SILENCIADO" if muted else "ACTIVADO"
+	return "MUTED" if muted else "ON"
 
 func _refresh_texts() -> void:
 	var es := _es()
@@ -173,9 +201,12 @@ func _refresh_texts() -> void:
 	_res_lbl.text   = "RESOLUCIÓN" if es else "RESOLUTION"
 	_fs_btn.text    = "PANTALLA COMPLETA" if es else "FULLSCREEN"
 	_lang_lbl.text  = "IDIOMA" if es else "LANGUAGE"
+	_audio_lbl.text = "SONIDO" if es else "AUDIO"
+	_audio_btn.text = _audio_btn_text()
 	_back_btn.text  = "◄  VOLVER" if es else "◄  BACK"
 
 func _on_back() -> void:
+	AudioManager.play_sfx("ui_click", 0.03)
 	Transition.to_scene("res://scenes/ui/main_menu/main_menu.tscn")
 
 # ── Helpers UI ────────────────────────────────────────────────────────────────

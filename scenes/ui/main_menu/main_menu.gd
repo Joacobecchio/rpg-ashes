@@ -138,7 +138,10 @@ func _add_btn(parent: Control, tex_path: String, callback: Callable, disabled: b
 	btn.button_up.connect(func():     if not btn.disabled: btn.modulate = Color.WHITE)
 
 	if not disabled:
-		btn.pressed.connect(callback)
+		btn.pressed.connect(func():
+			AudioManager.play_sfx("ui_click", 0.03)
+			callback.call()
+		)
 	parent.add_child(btn)
 
 # El estado previo NO se borra acá: la creación de personaje tiene botón de

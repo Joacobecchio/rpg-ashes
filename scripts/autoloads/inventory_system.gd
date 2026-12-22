@@ -233,6 +233,7 @@ func _create_notif_layer() -> void:
 	item_acquired.connect(_on_item_acquired)
 
 func _on_item_acquired(item_id: String) -> void:
+	AudioManager.play_sfx("item_pickup", 0.03)
 	if _notif_layer == null:
 		return
 	var es: bool   = I18nManager.get_language() == "es"

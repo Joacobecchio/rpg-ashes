@@ -216,6 +216,7 @@ func _make_choice_btn(lbl_text: String, cb: Callable) -> Button:
 	btn.add_theme_stylebox_override("focus",   ns)
 
 	btn.pressed.connect(func():
+		AudioManager.play_sfx("ui_click", 0.04)
 		for c in _choices_box.get_children():
 			c.queue_free()
 		_choices_box.visible = false
@@ -239,6 +240,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif _choices_box.visible:
 		pass  # esperando que el jugador elija
 	else:
+		AudioManager.play_sfx("ui_click", 0.04)
 		_step_idx += 1
 		_show_step(_step_idx)
 

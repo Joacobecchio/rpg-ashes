@@ -125,6 +125,7 @@ func show_ending(path_id: String) -> void:
 	_btn_row.modulate.a     = 0.0
 
 	visible = true
+	AudioManager.play_sfx("ending", 0.0)
 
 	if _tween and _tween.is_valid():
 		_tween.kill()
@@ -150,11 +151,13 @@ func _save_current_player() -> void:
 		SaveSystem.save(players[0])
 
 func _on_continue() -> void:
+	AudioManager.play_sfx("ui_click", 0.03)
 	_save_current_player()
 	visible = false
 	GameManager.close_quest_ending()
 
 func _on_back_to_menu() -> void:
+	AudioManager.play_sfx("ui_click", 0.03)
 	_save_current_player()
 	visible = false
 	GameManager.close_quest_ending()

@@ -107,6 +107,7 @@ func _try_attack() -> void:
 	if _attacking:
 		return
 	_attacking = true
+	AudioManager.play_sfx("swing")
 	var anim: String
 	var flip := false
 	match _facing:
@@ -136,6 +137,7 @@ func take_damage(amount: int, knockback_dir: Vector2 = Vector2.ZERO) -> void:
 	StatsSystem.apply_damage(stats, amount)
 	health_changed.emit(stats.hp, stats.max_hp)
 	_flash_hit()
+	AudioManager.play_sfx("player_hurt")
 	if knockback_dir != Vector2.ZERO:
 		_knockback_vel = knockback_dir.normalized() * KNOCKBACK_SPEED
 	GameManager.trigger_hitstop()
@@ -172,6 +174,7 @@ func _on_death() -> void:
 	_attacking = false
 	_knockback_vel = Vector2.ZERO
 	velocity = Vector2.ZERO
+	AudioManager.play_sfx("death", 0.0)
 	Transition.flash_respawn(_respawn_at_scene_entry, _finish_respawn)
 
 func _respawn_at_scene_entry() -> void:

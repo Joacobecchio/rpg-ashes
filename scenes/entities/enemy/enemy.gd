@@ -104,6 +104,7 @@ func take_damage(amount: int, is_crit: bool = false, knockback_dir: Vector2 = Ve
 	_update_hp_bar()
 	_flash_hit()
 	_spawn_damage_number(amount, is_crit)
+	AudioManager.play_sfx("crit" if is_crit else "hit")
 	if knockback_dir != Vector2.ZERO:
 		_knockback_vel = knockback_dir.normalized() * KNOCKBACK_SPEED
 	GameManager.trigger_hitstop()

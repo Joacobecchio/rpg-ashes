@@ -37,6 +37,23 @@ de M1, el ticket está mal.
 
 ---
 
+## 2026-12-22 — Implementación de bloque B2: Audio mínimo (LOA-006)
+
+**Tickets creados/cerrados:** `LOA-006` → `hecho`.
+
+**Cambios implementados:**
+- `scripts/tools/generate_audio_b2.py` + `assets/audio/`: 1 pista ambiente en loop (`ambient_ash.wav`) y 8 SFX (`swing`, `hit`, `crit`, `player_hurt`, `death`, `ui_click`, `item_pickup`, `ending`) en WAV PCM 16-bit (~707 KB totales, reemplazables 1:1).
+- `scripts/autoloads/audio_manager.gd` (registrado en `project.godot`): autoload `PROCESS_MODE_ALWAYS` con pool de 6 `AudioStreamPlayer` para SFX, loop continuo de ambiente con fade-in, variación sutil de pitch y `toggle_mute()`.
+- `settings.gd`: agregado botón de **SONIDO / AUDIO** (*Activado / Silenciado*, actualizado en vivo al cambiar idioma).
+- Hooks de SFX integrados en `player.gd`, `enemy.gd`, `varek.gd`, `jeicok.gd`, `inventory_system.gd`, `dialogue_box.gd`, `main_menu.gd`, `pause_menu.gd` y `ending_screen.gd`.
+
+**QA actualizado:**
+- `TC-06_ui.csv`: agregados `TC-U059`..`TC-U062` (total del plan: **274 casos**).
+
+**Estado de M1:** Todos los bloques funcionales (**B0, B1, B2, B3 y polish**) están implementados en código. Resta **B5 (pasada de QA in-engine en Godot de los 7 caminos)** y decidir merge a `master`.
+
+---
+
 ## 2026-12-22 — Ambientación Valdrek (LOA-004), límites de Varek Camp y polish UI/i18n
 
 **Tickets cerrados:** `LOA-004` → `hecho`.

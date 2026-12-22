@@ -20,7 +20,7 @@ No reabrirlas — ver `docs/decisiones/`.
 
 **Mundo:** Eryndor — 7 regiones, The Ashfall como evento lore central.
 **Zona activa:** Valdrek (ciudad hub). Zona Varek (norte).
-**Quest principal activa:** "Las Cenizas que Quedan" — diálogo, 7 ramas (A/B/C/D/E/F1/F2), mundo ensamblado y ambientado (`LOA-001`, `LOA-004`), combate B1 (`LOA-002`/`LOA-003`) y pantalla de cierre B3 (`LOA-005`) ✅ COMPLETOS en código. Falta audio mínimo (B2) y pasada de QA en Godot (B5).
+**Quest principal activa:** "Las Cenizas que Quedan" — diálogo, 7 ramas (A/B/C/D/E/F1/F2), mundo ensamblado y ambientado (`LOA-001`, `LOA-004`), combate B1 (`LOA-002`/`LOA-003`), audio mínimo B2 (`LOA-006`) y pantalla de cierre B3 (`LOA-005`) ✅ COMPLETOS en código. Solo falta pasada de QA en Godot (B5).
 
 ---
 
@@ -117,7 +117,8 @@ Si se pide código para algo en la lista sin spec previa:
 | I18nManager | i18n_manager.gd | ✅ Funcional — EN/ES |
 | StatsSystem | stats_system.gd | ✅ Funcional — 6 razas, 9 clases, 7 facciones, compatibilidad, daño y XP |
 | GameManager | game_manager.gd | ✅ Funcional — estado global, `player_data`, `player_stats` persistentes entre zonas |
-| PauseSystem | pause_system.gd | ✅ Funcional — ESC global (prioridad: diálogo → inventario → pausa) |
+| PauseSystem | pause_system.gd | ✅ Funcional — ESC global (prioridad: diálogo → cierre → inventario → pausa) |
+| AudioManager | audio_manager.gd | ✅ Funcional — ambiente en loop + pool de 6 SFX + mute en Ajustes (`LOA-006`) |
 
 ### NPCs
 
@@ -171,7 +172,7 @@ Si se pide código para algo en la lista sin spec previa:
 
 ### Gaps conocidos
 
-- **Audio:** ausente (B2 — último bloque funcional pendiente de M1).
+- **Validación en Godot (B5):** falta pasada completa in-engine de los 7 caminos + nuevos casos B0/B1/B2/B3.
 - **Cargar partida (B4):** el botón *Continuar* funciona y respeta la escena guardada, pero no hay pantalla dedicada de slots/confirmación.
 - **Colisión de edificios de Valdrek:** los edificios de `valdrek_props.gd` son decorativos (sin `CollisionShape2D` propio; riesgo aceptado para M1 en `LOA-004`).
 - Player sin skills, sin equipamiento visual ni level-up UI (fuera de M1).
@@ -192,11 +193,11 @@ Si se pide código para algo en la lista sin spec previa:
 | TC-03_quest_cenizas.csv | Quest completa — todos los paths | 85 |
 | TC-04_npcs.csv | Jeicok, Varek, Hollow Guards, Valdrek | 37 |
 | TC-05_player.csv | Movimiento, combate, stats | 28 |
-| TC-06_ui.csv | HUD, menús, pausa, char creation, ending | 58 |
+| TC-06_ui.csv | HUD, menús, pausa, char creation, ending, audio | 62 |
 | TC-07_save_load.csv | SaveSystem — guardar/cargar | 19 |
 | TC-08_i18n.csv | Cambio de idioma, tono narrativo | 16 |
 
-**Total:** 270 casos. (168 sincronizados a Notion; los nuevos quedan pendientes de sync.)
+**Total:** 274 casos. (168 sincronizados a Notion; los nuevos quedan pendientes de sync.)
 
 **Convención de IDs:**
 `TC-D` (Diálogo) | `TC-I` (Inventario) | `TC-Q` (Quest) | `TC-N` (NPCs) | `TC-P` (Player) | `TC-U` (UI) | `TC-S` (Save) | `TC-L` (i18n)
