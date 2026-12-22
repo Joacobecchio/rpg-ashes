@@ -1,7 +1,7 @@
 ---
 id: LOA-001
 titulo: Ensamblar el mundo jugable — instanciar Jeicok y la salida norte en Valdrek
-estado: listo
+estado: hecho
 prioridad: P0
 estimacion: S
 area: sistemas
@@ -189,3 +189,8 @@ apuntan los dos a `res://scenes/world/valdrek/valdrek.tscn`.
 | TC-N-33 | Jugador en `varek_camp.tscn` | Caminar hasta cerca de `EXIT_POS`, presionar `F` | Cambia de escena a `valdrek.tscn` sin errores en consola |
 | TC-N-34 | Jugador vuelve a Valdrek desde el campamento | Observar posición y cámara | El jugador está dentro de los límites del mapa, la cámara no muestra fuera de bounds |
 | TC-N-35 | Jugador con HP/XP modificados en Valdrek antes de cruzar | Cruzar a `varek_camp.tscn` y volver | Documentar si HP/XP se resetean (bug conocido, no bloquea el ticket pero debe quedar registrado en la sesión de QA) |
+
+## Cierre
+
+- Implementado en commit `efc13d7` (`scenes/world/valdrek/valdrek.tscn`: `tmj_path = valdrek_demo.tmj`, spawn `Player` en `(1280, 5824)`, `Jeicok` en `(1280, 5600)` y `NorthGate` en `(1280, 4960)`).
+- El riesgo de reseteo de stats al cruzar de zona (y la persistencia de estado de `Jeicok`, `Varek` y `HollowGuard` al volver de una transición o cargar partida) se resolvió en la sesión siguiente vía `GameManager.player_stats`, `SaveSystem._normalize_loaded_ints`, `main_menu._on_continue()` y los `_ready()` de NPCs.

@@ -17,14 +17,18 @@ var _facing:    String = "down"
 
 func _ready() -> void:
 	add_to_group("player")
-	var pd := GameManager.get_player_data()
-	if pd.is_empty():
-		stats = StatsSystem.create_character("human", "warrior", "ashen_order")
+	if GameManager.has_runtime_stats():
+		stats = GameManager.get_runtime_stats()
 	else:
-		stats = StatsSystem.create_character(pd.get("race", "human"), pd.get("char_class", "warrior"), pd.get("faction", "ashen_order"))
-		if pd.has("name"):
-			stats["name"] = pd["name"]
+		var pd := GameManager.get_player_data()
+		if pd.is_empty():
+			stats = StatsSystem.create_character("human", "warrior", "ashen_order")
+		else:
+			stats = StatsSystem.create_character(pd.get("race", "human"), pd.get("char_class", "warrior"), pd.get("faction", "ashen_order"))
+			if pd.has("name"):
+				stats["name"] = pd["name"]
 	_apply_save_if_exists()
+	GameManager.set_runtime_stats(stats)
 	_setup_sprite()
 
 func _apply_save_if_exists() -> void:
@@ -41,6 +45,7 @@ func _apply_save_if_exists() -> void:
 	if data.has("inventory"):
 		InventorySystem.load_save_data(data["inventory"])
 	if data.has("flags"):
+		DialogueManager.reset()
 		for key in data["flags"]:
 			DialogueManager.flags[key] = data["flags"][key]
 	GameManager.save_applied = true

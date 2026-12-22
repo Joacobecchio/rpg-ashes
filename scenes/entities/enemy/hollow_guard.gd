@@ -1,6 +1,11 @@
 extends "res://scenes/entities/enemy/enemy.gd"
 
 func _ready() -> void:
+	if DialogueManager.get_flag("varek_dead"):
+		set_physics_process(false)
+		visible = false
+		queue_free()
+		return
 	hp        = 100
 	max_hp    = 100
 	atk       = 12

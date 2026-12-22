@@ -25,9 +25,18 @@ var _hp_bar_fill: ColorRect
 var _prompt:      Label
 
 func _ready() -> void:
-	add_to_group("npc")
+	if DialogueManager.get_flag("varek_dead"):
+		set_physics_process(false)
+		visible = false
+		queue_free()
+		return
 	_build_visuals()
 	_build_prompt()
+	if DialogueManager.get_flag("varek_deal_taken"):
+		_state = State.PASSIVE
+		add_to_group("enemy")
+	else:
+		add_to_group("npc")
 
 func _build_visuals() -> void:
 	_body_rect          = ColorRect.new()

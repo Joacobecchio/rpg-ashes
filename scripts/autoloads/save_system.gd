@@ -2,6 +2,15 @@ extends Node
 
 const SAVE_PATH := "user://savegame.json"
 
+const _INT_STAT_KEYS := [
+	"level", "xp", "xp_to_next",
+	"hp", "max_hp", "mp", "max_mp",
+	"atk", "dex", "mag", "vit", "armor", "mres",
+]
+const _INT_FLAG_KEYS := [
+	"jeicok_talks", "jeicok_quest_state", "varek_gold", "bastion_fragments",
+]
+
 func save(player: Node) -> void:
 	var data := {
 		"position":  { "x": player.global_position.x, "y": player.global_position.y },
@@ -21,7 +30,22 @@ func load_data() -> Dictionary:
 	var text := file.get_as_text()
 	file.close()
 	var parsed = JSON.parse_string(text)
-	return parsed if parsed is Dictionary else {}
+	if not (parsed is Dictionary):
+		return {}
+	_normalize_loaded_ints(parsed)
+	return parsed
+
+func _normalize_loaded_ints(data: Dictionary) -> void:
+	if data.get("stats") is Dictionary:
+		var s: Dictionary = data["stats"]
+		for key in _INT_STAT_KEYS:
+			if s.has(key) and (s[key] is float or s[key] is int):
+				s[key] = roundi(s[key])
+	if data.get("flags") is Dictionary:
+		var f: Dictionary = data["flags"]
+		for key in _INT_FLAG_KEYS:
+			if f.has(key) and (f[key] is float or f[key] is int):
+				f[key] = roundi(f[key])
 
 func has_save() -> bool:
 	return FileAccess.file_exists(SAVE_PATH)

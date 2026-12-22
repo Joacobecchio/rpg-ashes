@@ -147,11 +147,17 @@ func _add_btn(parent: Control, tex_path: String, callback: Callable, disabled: b
 func _on_new_game() -> void:
 	Transition.to_scene(CHARACTER_CREATION_SCENE)
 
-# Continuar sí tiene un save que aplicar: se baja la bandera para que
-# player.gd lo lea al entrar a la escena.
+# Continuar sí tiene un save que aplicar: se limpia el estado en memoria, se
+# baja la bandera para que player.gd lo lea al entrar y se abre la escena real
+# donde se guardó (con fallback a Valdrek).
 func _on_continue() -> void:
+	var data := SaveSystem.load_data()
+	var target_scene: String = String(data.get("scene", CONTINUE_SCENE))
+	if target_scene.is_empty() or not ResourceLoader.exists(target_scene):
+		target_scene = CONTINUE_SCENE
+	GameManager.clear_runtime_stats()
 	GameManager.save_applied = false
-	Transition.to_scene(CONTINUE_SCENE)
+	Transition.to_scene(target_scene)
 
 func _on_settings() -> void:
 	Transition.to_scene(SETTINGS_SCENE)

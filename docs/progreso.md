@@ -37,6 +37,28 @@ de M1, el ticket está mal.
 
 ---
 
+## 2026-12-22 — Limpieza de repo, sincronización de docs y persistencia entre escenas (P0)
+
+**Tickets actualizados:** `LOA-001` marcado como `hecho` (ya estaba implementado en `efc13d7`).
+
+**Cambios implementados:**
+- Eliminada carpeta huérfana `node_modules/` heredada de `phaser3-legacy`.
+- **Persistencia de stats y equipo entre zonas:** `GameManager` mantiene `player_stats` en memoria (`set/get/has/clear_runtime_stats()`); `player.gd:_ready()` reutiliza esas stats al cambiar de escena en vez de reconstruirlas con `StatsSystem.create_character()`. Esto conserva HP/MP/XP/nivel y evita desincronizar bonos de ítems equipados en `InventorySystem`. `character_creation.gd:_start_new_run()` limpia `player_stats` al iniciar partida nueva.
+- **Continuar respeta la escena guardada y tipos enteros:** `main_menu.gd:_on_continue()` lee `scene` desde `SaveSystem.load_data()` (con fallback seguro a `valdrek.tscn`) y limpia `player_stats` antes de recargar. `save_system.gd:load_data()` normaliza a `int` las claves numéricas de `stats` y `flags` (evita floats del round-trip JSON). `player.gd:_apply_save_if_exists()` resetea `DialogueManager` antes de aplicar `data["flags"]`.
+- **Persistencia de NPCs y guardias al cambiar de zona o cargar partida:**
+  - `jeicok.gd`: chequea `jeicok_dead` en `_on_ready_npc()` para no reaparecer; protege `take_damage()`/`_on_betrayal_death()` contra disparos múltiples durante el diálogo de muerte.
+  - `varek.gd`: chequea `varek_dead` en `_ready()` para no reaparecer y restaura `State.PASSIVE` (grupo `enemy`) si `varek_deal_taken` es `true`, desbloqueando el retorno real de los Paths B, C, D y E.
+  - `hollow_guard.gd`: chequea `varek_dead` en `_ready()` para no reaparecer una vez derrotado Varek.
+
+**QA actualizado:**
+- `TC-05_player.csv`: `TC-P016` reseteado a `SIN TESTEAR` tras el fix; agregado `TC-P018` (bonos de equipo al cruzar zonas).
+- `TC-04_npcs.csv`: agregados `TC-N029`..`TC-N033` (persistencia de muerte de Jeicok/Varek/HollowGuard y retorno de `State.PASSIVE` en Paths B/C/D/E).
+- `TC-07_save_load.csv`: agregados `TC-S018`..`TC-S019` (Continuar a escena real guardada + respeto por NPCs muertos).
+
+**Siguiente:** Implementar bloque B1 (`LOA-002`: feedback de golpe/knockback/hitstop y `LOA-003`: muerte sin castigo y respawn) y validar en Godot los nuevos casos de QA.
+
+---
+
 ## 2026-08-24 — Desbloqueo de LOA-001 y LOA-003 vía ADR-003 y ADR-004
 
 **Tickets movidos:** LOA-001 → listo, LOA-003 → listo. Se creó LOA-004 (backlog, P2)

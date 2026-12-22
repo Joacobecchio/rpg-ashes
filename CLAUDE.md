@@ -2,7 +2,7 @@
 
 > Este archivo se carga automáticamente al inicio de cada sesión.
 > Contiene TODO el contexto que necesitás para colaborar sin re-explicar nada.
-> Última actualización: 2026-08-24
+> Última actualización: 2026-12-22
 
 ---
 
@@ -21,8 +21,7 @@ No reabrirlas — ver `docs/decisiones/`.
 **Mundo:** Eryndor — 7 regiones, The Ashfall como evento lore central.
 **Zona activa:** Valdrek (ciudad hub). Zona Varek (norte).
 **Quest principal activa:** "Las Cenizas que Quedan" — diálogo y ramas ✅ COMPLETOS
-(A/B/C/D/E/F1/F2), pero ⚠️ **no alcanzable jugando**: `valdrek.tscn` no instancia a
-Jeicok ni la salida norte. Ver ticket LOA-001.
+(A/B/C/D/E/F1/F2) y alcanzable jugando (`LOA-001` hecho en `efc13d7` + persistencia entre zonas arreglada). Falta pantalla de cierre (B3) y pasada de QA en Godot.
 
 ---
 
@@ -117,9 +116,9 @@ Si se pide código para algo en la lista sin spec previa:
 | InventorySystem | inventory_system.gd | ✅ Sólido — bag, equipped, items, bonuses |
 | SaveSystem | save_system.gd | ✅ Funcional — guarda position, scene, stats, inventory, flags |
 | I18nManager | i18n_manager.gd | ✅ Funcional — EN/ES |
-| StatsSystem | stats_system.gd | ? desconocido |
-| GameManager | game_manager.gd | ? desconocido |
-| PauseSystem | pause_system.gd | ? desconocido |
+| StatsSystem | stats_system.gd | ✅ Funcional — 6 razas, 9 clases, 7 facciones, compatibilidad, daño y XP |
+| GameManager | game_manager.gd | ✅ Funcional — estado global, `player_data`, `player_stats` persistentes entre zonas |
+| PauseSystem | pause_system.gd | ✅ Funcional — ESC global (prioridad: diálogo → inventario → pausa) |
 
 ### NPCs
 
@@ -173,17 +172,13 @@ Si se pide código para algo en la lista sin spec previa:
 
 ### Gaps conocidos
 
-- **Mundo sin ensamblar (P0).** `valdrek.tscn` solo tiene MapLoader + Player + HUD.
-  Jeicok, `north_gate`, props y guardias existen como escenas pero nada los instancia.
-  La quest no es alcanzable jugando. → LOA-001
-- **Stats se reconstruyen por escena.** `player.gd` llama a `StatsSystem.create_character()`
-  en cada `_ready()`: al cambiar de zona se resetean HP/XP.
-- Player muy básico — sin skills, sin equipamiento visual, sin level-up UI
-- Audio: ausente
-- Save/Load UI: SaveSystem existe pero no hay pantalla de carga desde menú
-- `valdrek.tscn` carga `afueras.tmj`: Valdrek y Afueras son hoy la misma zona.
-  `valdrek_demo.tmj` existe sin usar. Ambigüedad sin resolver.
-- Solo Valdrek + Varek Camp — 6 regiones sin implementar
+- **Combate básico y muerte destructiva (P1).** Sin flash de daño en player, knockback ni hitstop (`LOA-002`), y `_on_death()` todavía borra el save y vuelve al menú (`LOA-003`).
+- **Valdrek sin ambientación instanciada (P2).** `valdrek_props.gd` y `valdrek_guard.gd` no están instanciados todavía (`LOA-004`). `varek_camp.tscn` usa fondo `ColorRect` sin paredes de mapa.
+- **Audio:** ausente (B2).
+- **Cierre de quest:** los 7 paths resuelven en diálogo pero no hay pantalla de final (B3).
+- **UI persistente e i18n en vivo:** cambiar ES↔EN en Ajustes no actualiza `PauseMenu`, `InventoryUI`, `DialogueBox` ni `Settings` hasta reiniciar; `hud.gd` muestra la clase en vez del nombre.
+- Player sin skills, sin equipamiento visual ni level-up UI (fuera de M1).
+- Solo Valdrek + Varek Camp — 6 regiones sin implementar.
 
 ---
 
@@ -198,13 +193,13 @@ Si se pide código para algo en la lista sin spec previa:
 | TC-01_dialogo.csv | DialogueManager, dialogue_box, choices | 14 |
 | TC-02_inventario.csv | InventorySystem, items, bendición | 13 |
 | TC-03_quest_cenizas.csv | Quest completa — todos los paths | 77 |
-| TC-04_npcs.csv | Jeicok, Varek, Hollow Guards | 28 |
-| TC-05_player.csv | Movimiento, combate, stats | 17 |
-| TC-06_ui.csv | HUD, menús, pausa, char creation | 41 |
-| TC-07_save_load.csv | SaveSystem — guardar/cargar | 17 |
+| TC-04_npcs.csv | Jeicok, Varek, Hollow Guards | 33 |
+| TC-05_player.csv | Movimiento, combate, stats | 18 |
+| TC-06_ui.csv | HUD, menús, pausa, char creation | 52 |
+| TC-07_save_load.csv | SaveSystem — guardar/cargar | 19 |
 | TC-08_i18n.csv | Cambio de idioma, tono narrativo | 13 |
 
-**Total:** 220 casos. (168 sincronizados a Notion; los 52 nuevos de 2026-08-24/25 aún no.)
+**Total:** 239 casos. (168 sincronizados a Notion; los nuevos quedan pendientes de sync.)
 
 **Convención de IDs:**
 `TC-D` (Diálogo) | `TC-I` (Inventario) | `TC-Q` (Quest) | `TC-N` (NPCs) | `TC-P` (Player) | `TC-U` (UI) | `TC-S` (Save) | `TC-L` (i18n)

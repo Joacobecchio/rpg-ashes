@@ -517,6 +517,7 @@ func _start_new_run() -> void:
 	DialogueManager.reset()
 	InventorySystem.reset()
 	SaveSystem.delete_save()
+	GameManager.clear_runtime_stats()
 	# El jugador debe usar los datos recién creados, no un save previo:
 	# se marca el save como ya aplicado para que player.gd no lo lea.
 	GameManager.save_applied = true

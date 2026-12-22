@@ -15,6 +15,13 @@ var _waiting:      bool  = true
 var hp:            int   = 80
 
 func _on_ready_npc() -> void:
+	if DialogueManager.get_flag("jeicok_dead"):
+		remove_from_group("npc")
+		set_physics_process(false)
+		set_process_unhandled_input(false)
+		visible = false
+		queue_free()
+		return
 	_build_visual()
 	_waypoint_idx = randi() % WAYPOINTS.size()
 	global_position = WAYPOINTS[_waypoint_idx]
@@ -72,12 +79,16 @@ func _on_physics_npc(delta: float) -> void:
 # ── Traición ──────────────────────────────────────────────────────────────────
 
 func take_damage(amount: int, _is_crit: bool = false) -> void:
+	if hp <= 0:
+		return
 	hp = maxi(0, hp - amount)
 	if hp == 0:
 		_on_betrayal_death()
 
 func _on_betrayal_death() -> void:
 	DialogueManager.set_flag("jeicok_dead", true)
+	remove_from_group("enemy")
+	remove_from_group("npc")
 	set_physics_process(false)
 	var es: bool = I18nManager.get_language() == "es"
 	var lines_es: Array = [
