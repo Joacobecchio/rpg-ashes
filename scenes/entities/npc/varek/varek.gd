@@ -10,6 +10,8 @@ const ATTACK_RANGE    := 52.0
 const ATTACK_COOLDOWN := 2.2
 const BAR_WIDTH       := 44.0
 const BAR_HEIGHT      := 5.0
+const KNOCKBACK_SPEED := 220.0
+const KNOCKBACK_DECAY := 1800.0
 
 var _state:        State = State.NPC
 var hp:            int   = 180
@@ -18,6 +20,7 @@ var atk:           int   = 18
 var xp_reward:     int   = 100
 var attack_timer:  float = 0.0
 var _player_near:  bool  = false
+var _knockback_vel: Vector2 = Vector2.ZERO
 
 var _body_rect:   ColorRect
 var _hp_bar_bg:   ColorRect
@@ -104,6 +107,11 @@ func _npc_tick() -> void:
 	_prompt.visible = _player_near
 
 func _combat_tick(delta: float) -> void:
+	if _knockback_vel.length_squared() > 1.0:
+		velocity = _knockback_vel
+		move_and_slide()
+		_knockback_vel = _knockback_vel.move_toward(Vector2.ZERO, KNOCKBACK_DECAY * delta)
+		return
 	var player := _get_player()
 	if not player:
 		return
@@ -113,7 +121,8 @@ func _combat_tick(delta: float) -> void:
 		velocity = Vector2.ZERO
 		if attack_timer <= 0.0:
 			attack_timer = ATTACK_COOLDOWN
-			player.take_damage(atk)
+			var kb_dir: Vector2 = (player.global_position - global_position).normalized()
+			player.take_damage(atk, kb_dir)
 	else:
 		velocity = (player.global_position - global_position).normalized() * SPEED
 		move_and_slide()
@@ -1937,7 +1946,7 @@ func _start_combat() -> void:
 	for guard in get_tree().get_nodes_in_group("varek_guard"):
 		guard.activate()
 
-func take_damage(amount: int, is_crit: bool = false) -> void:
+func take_damage(amount: int, is_crit: bool = false, knockback_dir: Vector2 = Vector2.ZERO) -> void:
 	if _state == State.DEAD:
 		return
 	if _state == State.PASSIVE:
@@ -1948,6 +1957,9 @@ func take_damage(amount: int, is_crit: bool = false) -> void:
 	_update_hp_bar()
 	_flash_hit()
 	_spawn_damage_number(amount, is_crit)
+	if knockback_dir != Vector2.ZERO:
+		_knockback_vel = knockback_dir.normalized() * KNOCKBACK_SPEED
+	GameManager.trigger_hitstop()
 	if hp == 0:
 		_on_death()
 

@@ -37,6 +37,26 @@ de M1, el ticket está mal.
 
 ---
 
+## 2026-12-22 — Implementación de bloque B1: LOA-002 (combate) y LOA-003 (muerte/respawn)
+
+**Tickets movidos:** `LOA-002` → `hecho`, `LOA-003` → `hecho`.
+
+**Cambios implementados:**
+- **LOA-002 (Combate — feedback, knockback y hitstop):**
+  - `game_manager.gd`: agregado `trigger_hitstop(0.06, 0.05)` con `SceneTree.create_timer(..., true, false, true)` (tiempo real independiente de `Engine.time_scale` y pausa) y cooldown de `140ms` para evitar encadenamientos cuando los 4 `HollowGuard` golpean en simultáneo.
+  - `player.gd`: flash visual en las 3 capas de sprite (`_flash_hit()` con cancelación segura de tween previo), knockback resuelto vía `move_and_slide()` (respeta colisiones y bordes del mapa) y envío de `knockback_dir` al atacar.
+  - `enemy.gd`, `varek.gd`, `jeicok.gd`: knockback bidireccional vía `move_and_slide()`, guardia `if hp <= 0: return` y disparo de `GameManager.trigger_hitstop()` en impactos.
+- **LOA-003 (Muerte sin castigo y respawn — ADR-004):**
+  - `player.gd`: captura `_spawn_position` al inicio de `_ready()` (antes de aplicar save); `_on_death()` deja de borrar `savegame.json` y de volver al menú principal; bloquea input/daño con `_dying`, restaura `hp = max_hp` (emitiendo `health_changed`) y reposiciona en `_spawn_position` conservando flags de quest e inventario.
+  - `transition.gd`: agregado `flash_respawn(on_midpoint, on_finished)` para fundido breve carmesí/oscuro sin llamar a `DialogueManager.force_close()`.
+
+**QA actualizado:**
+- `TC-05_player.csv`: agregados `TC-P019`..`TC-P028` cubriendo todos los criterios de `LOA-002` y `LOA-003` (total del plan: **249 casos**).
+
+**Siguiente:** Validar en Godot B0+B1 (`TC-P016..028`, `TC-N023..033`, `TC-S018..019`), y continuar con `LOA-004` (props/guardias de Valdrek) + bloques B2 (audio mínimo) y B3 (pantalla de cierre de quest).
+
+---
+
 ## 2026-12-22 — Limpieza de repo, sincronización de docs y persistencia entre escenas (P0)
 
 **Tickets actualizados:** `LOA-001` marcado como `hecho` (ya estaba implementado en `efc13d7`).

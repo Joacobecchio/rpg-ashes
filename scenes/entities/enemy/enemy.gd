@@ -10,11 +10,14 @@ const ATTACK_RANGE    := 45.0
 const ATTACK_COOLDOWN := 1.5
 const BAR_WIDTH       := 30.0
 const BAR_HEIGHT      := 4.0
+const KNOCKBACK_SPEED := 240.0
+const KNOCKBACK_DECAY := 1800.0
 
 var state: State    = State.IDLE
 var patrol_target: Vector2
 var patrol_timer: float  = 0.0
 var attack_timer: float  = 0.0
+var _knockback_vel: Vector2 = Vector2.ZERO
 
 var hp: int      = 60
 var max_hp: int  = 60
@@ -35,6 +38,12 @@ func activate() -> void:
 		state = State.CHASE
 
 func _physics_process(delta: float) -> void:
+	if _knockback_vel.length_squared() > 1.0:
+		velocity = _knockback_vel
+		move_and_slide()
+		_knockback_vel = _knockback_vel.move_toward(Vector2.ZERO, KNOCKBACK_DECAY * delta)
+		return
+
 	var player := _get_player()
 
 	match state:
@@ -85,13 +94,19 @@ func _physics_process(delta: float) -> void:
 				state = State.CHASE
 			elif attack_timer <= 0.0:
 				attack_timer = ATTACK_COOLDOWN
-				player.take_damage(atk)
+				var kb_dir: Vector2 = (player.global_position - global_position).normalized()
+				player.take_damage(atk, kb_dir)
 
-func take_damage(amount: int, is_crit: bool = false) -> void:
+func take_damage(amount: int, is_crit: bool = false, knockback_dir: Vector2 = Vector2.ZERO) -> void:
+	if hp <= 0:
+		return
 	hp = maxi(0, hp - amount)
 	_update_hp_bar()
 	_flash_hit()
 	_spawn_damage_number(amount, is_crit)
+	if knockback_dir != Vector2.ZERO:
+		_knockback_vel = knockback_dir.normalized() * KNOCKBACK_SPEED
+	GameManager.trigger_hitstop()
 	if hp == 0:
 		_on_death()
 

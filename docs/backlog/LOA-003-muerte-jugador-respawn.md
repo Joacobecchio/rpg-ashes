@@ -1,7 +1,7 @@
 ---
 id: LOA-003
 titulo: Muerte del jugador y respawn
-estado: listo
+estado: hecho
 prioridad: P1
 estimacion: S
 area: gameplay
@@ -173,3 +173,8 @@ vidas, muertes o puntos de reaparición — solo `current_state`, `player_data`,
 | TC-P-27 | Jugador con `jeicok_quest_state` avanzado y algún ítem en el inventario | Morir en `varek_camp.tscn` | Tras reaparecer, el flag de quest y el inventario son idénticos a antes de morir |
 | TC-P-28 | Jugador con HP a 0 | Observar el instante de la muerte | Aparece un feedback visual (ej. fade) antes de recuperar el control; no es instantáneo |
 | TC-P-29 | Jugador muere y reaparece en el spawn | Revisar la consola de Godot | No aparece ningún error ni warning nuevo asociado a la muerte |
+
+## Cierre
+
+- Implementado según ADR-004 en `player.gd` (`_spawn_position` capturado al inicio de `_ready()`, guard `_dying`, `_on_death()` sin `SaveSystem.delete_save()` ni transición al menú, restauración de `hp = max_hp` y reposicionamiento) y `transition.gd` (`flash_respawn()` sin `DialogueManager.force_close()`).
+- Casos de QA agregados en `qa/TC-05_player.csv` (`TC-P024`..`TC-P028`). Pendiente validación in-engine en Godot.

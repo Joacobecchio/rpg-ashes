@@ -5,17 +5,24 @@ signal mp_changed(current: int, maximum: int)
 signal xp_changed(current: int, to_next: int)
 signal level_up(new_level: int)
 
-const SPEED        := 200.0
-const SPRINT_SPEED := 320.0
-const ATTACK_RANGE := 60.0
+const SPEED           := 200.0
+const SPRINT_SPEED    := 320.0
+const ATTACK_RANGE    := 60.0
+const KNOCKBACK_SPEED := 260.0
+const KNOCKBACK_DECAY := 1800.0
 
 var stats: Dictionary = {}
 var _anim_sprite: AnimatedSprite2D = null
 var _sprite_layers: Array[AnimatedSprite2D] = []
 var _attacking: bool   = false
 var _facing:    String = "down"
+var _spawn_position: Vector2 = Vector2.ZERO
+var _knockback_vel:  Vector2 = Vector2.ZERO
+var _dying:          bool    = false
+var _hit_flash_tween: Tween  = null
 
 func _ready() -> void:
+	_spawn_position = global_position
 	add_to_group("player")
 	if GameManager.has_runtime_stats():
 		stats = GameManager.get_runtime_stats()
@@ -51,7 +58,15 @@ func _apply_save_if_exists() -> void:
 	GameManager.save_applied = true
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	if _dying:
+		velocity = Vector2.ZERO
+		return
+	if _knockback_vel.length_squared() > 1.0:
+		velocity = _knockback_vel
+		move_and_slide()
+		_knockback_vel = _knockback_vel.move_toward(Vector2.ZERO, KNOCKBACK_DECAY * delta)
+		return
 	if InventorySystem.is_open or DialogueManager.is_active():
 		velocity = Vector2.ZERO
 		move_and_slide()
@@ -109,16 +124,33 @@ func _try_attack() -> void:
 		if global_position.distance_to(enemy.global_position) <= ATTACK_RANGE:
 			var is_crit := StatsSystem.roll_crit(stats)
 			var dmg     := StatsSystem.compute_damage(stats, is_crit)
-			enemy.take_damage(dmg, is_crit)
+			var kb_dir: Vector2 = (enemy.global_position - global_position).normalized()
+			enemy.take_damage(dmg, is_crit, kb_dir)
 
 func _on_attack_finished() -> void:
 	_attacking = false
 
-func take_damage(amount: int) -> void:
+func take_damage(amount: int, knockback_dir: Vector2 = Vector2.ZERO) -> void:
+	if _dying:
+		return
 	StatsSystem.apply_damage(stats, amount)
 	health_changed.emit(stats.hp, stats.max_hp)
+	_flash_hit()
+	if knockback_dir != Vector2.ZERO:
+		_knockback_vel = knockback_dir.normalized() * KNOCKBACK_SPEED
+	GameManager.trigger_hitstop()
 	if not StatsSystem.is_alive(stats):
 		_on_death()
+
+func _flash_hit() -> void:
+	if _sprite_layers.is_empty():
+		return
+	if _hit_flash_tween and _hit_flash_tween.is_valid():
+		_hit_flash_tween.kill()
+	_hit_flash_tween = create_tween().set_parallel(true)
+	for sprite in _sprite_layers:
+		sprite.modulate = Color(2.4, 0.55, 0.55, 1.0)
+		_hit_flash_tween.tween_property(sprite, "modulate", Color.WHITE, 0.14)
 
 func heal(amount: int) -> void:
 	stats.hp = mini(stats.hp + amount, stats.max_hp)
@@ -134,8 +166,29 @@ func gain_xp(amount: int) -> void:
 		SaveSystem.save(self)
 
 func _on_death() -> void:
-	SaveSystem.delete_save()
-	Transition.to_scene("res://scenes/ui/main_menu/main_menu.tscn")
+	if _dying:
+		return
+	_dying = true
+	_attacking = false
+	_knockback_vel = Vector2.ZERO
+	velocity = Vector2.ZERO
+	Transition.flash_respawn(_respawn_at_scene_entry, _finish_respawn)
+
+func _respawn_at_scene_entry() -> void:
+	if _hit_flash_tween and _hit_flash_tween.is_valid():
+		_hit_flash_tween.kill()
+	stats["hp"] = stats["max_hp"]
+	health_changed.emit(stats["hp"], stats["max_hp"])
+	global_position = _spawn_position
+	_knockback_vel = Vector2.ZERO
+	velocity = Vector2.ZERO
+	for sprite in _sprite_layers:
+		sprite.modulate = Color.WHITE
+		if sprite.sprite_frames.has_animation("idle"):
+			sprite.play("idle")
+
+func _finish_respawn() -> void:
+	_dying = false
 
 func _setup_sprite() -> void:
 	const MANA := "res://assets/images/characters/mana-seed/FREE Mana Seed Character Base Demo 2.0/"

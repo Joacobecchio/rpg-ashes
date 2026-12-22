@@ -1,7 +1,7 @@
 ---
 id: LOA-002
 titulo: Combate — feedback de golpe, knockback y hitstop
-estado: listo
+estado: hecho
 prioridad: P1
 estimacion: M
 area: gameplay
@@ -132,3 +132,8 @@ forma acotada, ni ningún mecanismo de pausa breve en ninguno de los dos scripts
 | TC-P-22 | Jugador o enemigo pegado a una pared del mapa | Provocar un golpe que empuje hacia la pared | El personaje no atraviesa la colisión ni queda fuera de los límites de cámara |
 | TC-P-23 | Cualquier golpe conectado | Observar el instante del impacto | Hay una pausa breve perceptible antes de que el movimiento continúe |
 | TC-P-24 | Jugador en `varek_camp.tscn` con los 4 `HollowGuard` activos | Dejar que los 4 golpeen en un lapso corto | No hay stutter anómalo ni errores en consola; el HUD de vida se actualiza correctamente en cada golpe |
+
+## Cierre
+
+- Implementado en `game_manager.gd` (`trigger_hitstop()` con `Engine.time_scale = 0.05`, duración real `0.06s` vía `create_timer(..., true, false, true)` y cooldown de `140ms` anti-encadenamiento), `player.gd` (`_flash_hit()`, `_knockback_vel` vía `move_and_slide()` y envío de dirección de knockback), `enemy.gd`, `varek.gd` y `jeicok.gd`.
+- Casos de QA agregados en `qa/TC-05_player.csv` (`TC-P019`..`TC-P023`). Pendiente validación in-engine en Godot.

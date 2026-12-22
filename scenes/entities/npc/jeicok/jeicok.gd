@@ -78,10 +78,11 @@ func _on_physics_npc(delta: float) -> void:
 
 # ── Traición ──────────────────────────────────────────────────────────────────
 
-func take_damage(amount: int, _is_crit: bool = false) -> void:
+func take_damage(amount: int, _is_crit: bool = false, _knockback_dir: Vector2 = Vector2.ZERO) -> void:
 	if hp <= 0:
 		return
 	hp = maxi(0, hp - amount)
+	GameManager.trigger_hitstop()
 	if hp == 0:
 		_on_betrayal_death()
 

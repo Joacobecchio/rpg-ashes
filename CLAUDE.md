@@ -127,7 +127,7 @@ Si se pide código para algo en la lista sin spec previa:
 | Jeicok | npc/jeicok/jeicok.gd | ✅ COMPLETO — ~1400 líneas, todos los paths |
 | Varek | npc/varek/varek.gd | ✅ COMPLETO — todos los paths A/B/C/D/E |
 | Hollow Guard | enemy/hollow_guard.gd | ✅ Funcional |
-| Player | player/player.gd | Básico — ~88 líneas, sin skills ni level-up UI |
+| Player | player/player.gd | Funcional para M1 — movimiento, combate con flash/knockback/hitstop, respawn sin castigo (ADR-004) |
 
 ### Quest "Las Cenizas que Quedan"
 
@@ -172,7 +172,6 @@ Si se pide código para algo en la lista sin spec previa:
 
 ### Gaps conocidos
 
-- **Combate básico y muerte destructiva (P1).** Sin flash de daño en player, knockback ni hitstop (`LOA-002`), y `_on_death()` todavía borra el save y vuelve al menú (`LOA-003`).
 - **Valdrek sin ambientación instanciada (P2).** `valdrek_props.gd` y `valdrek_guard.gd` no están instanciados todavía (`LOA-004`). `varek_camp.tscn` usa fondo `ColorRect` sin paredes de mapa.
 - **Audio:** ausente (B2).
 - **Cierre de quest:** los 7 paths resuelven en diálogo pero no hay pantalla de final (B3).
@@ -194,12 +193,12 @@ Si se pide código para algo en la lista sin spec previa:
 | TC-02_inventario.csv | InventorySystem, items, bendición | 13 |
 | TC-03_quest_cenizas.csv | Quest completa — todos los paths | 77 |
 | TC-04_npcs.csv | Jeicok, Varek, Hollow Guards | 33 |
-| TC-05_player.csv | Movimiento, combate, stats | 18 |
+| TC-05_player.csv | Movimiento, combate, stats | 28 |
 | TC-06_ui.csv | HUD, menús, pausa, char creation | 52 |
 | TC-07_save_load.csv | SaveSystem — guardar/cargar | 19 |
 | TC-08_i18n.csv | Cambio de idioma, tono narrativo | 13 |
 
-**Total:** 239 casos. (168 sincronizados a Notion; los nuevos quedan pendientes de sync.)
+**Total:** 249 casos. (168 sincronizados a Notion; los nuevos quedan pendientes de sync.)
 
 **Convención de IDs:**
 `TC-D` (Diálogo) | `TC-I` (Inventario) | `TC-Q` (Quest) | `TC-N` (NPCs) | `TC-P` (Player) | `TC-U` (UI) | `TC-S` (Save) | `TC-L` (i18n)
